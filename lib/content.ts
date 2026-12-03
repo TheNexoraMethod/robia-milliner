@@ -4,7 +4,7 @@ export const SITE_CONFIG = {
   title: "The Space In-Between — Online dance course by Robia Milliner",
   description:
     "The Space In-Between is an online dance course for serious movers, guided by choreographer Robia Milliner. Private 1:1 sessions available.",
-  contactEmail: "robia@example.com",
+  contactEmail: "robia.brown@gmail.com",
   instagramHandle: "@robiamilliner",
   instagramUrl: "https://www.instagram.com/robiamilliner/",
 } as const;
@@ -299,4 +299,5 @@ export const FOOTER_CONTENT = {
   ctaButton: "Join the course",
   note: "Course content and session formats may evolve. Check back for updates or get in touch directly.",
   copyrightName: "Robia Milliner",
+  credit: "Website by The Nexora Method",
 } as const;

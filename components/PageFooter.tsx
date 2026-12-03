@@ -58,7 +58,9 @@ export default function PageFooter() {
 
       <div className="relative z-[2] border-t border-cream/10">
         <div className="mx-auto flex max-w-7xl flex-col gap-2 px-5 py-6 text-xs text-cream/35 sm:flex-row sm:justify-between sm:px-8">
-          <p>&copy; {year} {FOOTER_CONTENT.copyrightName}. All rights reserved.</p>
+          <p>
+            &copy; {year} {FOOTER_CONTENT.copyrightName}. All rights reserved · {FOOTER_CONTENT.credit}
+          </p>
           <a href="/#top" className="transition-colors hover:text-cream">Back to top ↑</a>
         </div>
       </div>
