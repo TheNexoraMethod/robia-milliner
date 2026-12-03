@@ -4,36 +4,42 @@ import { Checkbox, Input, Select, Textarea } from "./ui";
 const toPounds = (pence?: number) => (pence == null ? "" : (pence / 100).toFixed(pence % 100 ? 2 : 0));
 const toDate = (v?: string | null) => (v ? v.slice(0, 10) : "");
 
-/** Season form fields — used for both "new" and "edit". */
+/** Course form fields — used for both "new" and "edit". (Stored as a "season" in the database.) */
 export function SeasonFields({ season }: { season?: Season }) {
   return (
     <>
       {season && <input type="hidden" name="id" value={season.id} />}
       <div className="grid gap-5 sm:grid-cols-2">
-        <Input label="Season name" name="name" required placeholder="Spring 2027" defaultValue={season?.name} />
-        <Input label="Theme (optional)" name="theme" placeholder="e.g. Roots & Rhythm" defaultValue={season?.theme ?? ""} />
+        <Input label="Course name" name="name" required placeholder="Two-Phase Online Dance Course" defaultValue={season?.name} />
+        <Input label="Subtitle (optional)" name="theme" placeholder="Shown on the checkout page" defaultValue={season?.theme ?? ""} />
       </div>
-      <Textarea label="Description (optional)" name="description" defaultValue={season?.description ?? ""} hint="Shown to enrolled students on their dashboard." />
+      <Textarea label="Description (optional)" name="description" defaultValue={season?.description ?? ""} hint="Shown to students on their dashboard." />
       <div className="grid gap-5 sm:grid-cols-3">
         <Input label="Price (£)" name="price" inputMode="decimal" required placeholder="200" defaultValue={toPounds(season?.price_pence)} />
-        <Input label="Places (capacity)" name="capacity" type="number" min={1} max={500} required defaultValue={season?.capacity ?? 10} />
+        <Input
+          label="Student limit (optional)"
+          name="capacity"
+          type="number"
+          min={1}
+          max={100000}
+          defaultValue={season?.capacity ?? ""}
+          hint="Leave empty for unlimited."
+        />
         <Select
           label="Status"
           name="status"
           defaultValue={season?.status ?? "draft"}
           options={[
             { value: "draft", label: "Draft — hidden" },
-            { value: "open", label: "Open — taking clients" },
-            { value: "closed", label: "Closed — running, no new clients" },
-            { value: "archived", label: "Archived — finished" },
+            { value: "open", label: "Open — on sale" },
+            { value: "closed", label: "Closed — not on sale (students keep access)" },
+            { value: "archived", label: "Archived — retired" },
           ]}
         />
       </div>
       <div className="grid gap-5 sm:grid-cols-3">
-        <Input label="Starts" name="starts_on" type="date" defaultValue={toDate(season?.starts_on)} />
-        <Input label="Ends" name="ends_on" type="date" defaultValue={toDate(season?.ends_on)} />
         <Input
-          label="Video access ends"
+          label="Video access ends (optional)"
           name="access_ends_on"
           type="date"
           defaultValue={toDate(season?.access_ends_at)}

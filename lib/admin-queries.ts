@@ -15,7 +15,7 @@ export type Season = {
   description: string | null;
   price_pence: number;
   currency: string;
-  capacity: number;
+  capacity: number | null;
   status: SeasonStatus;
   starts_on: string | null;
   ends_on: string | null;
@@ -142,4 +142,87 @@ export async function getRecentEnrollments(limit = 6) {
     profile: { id: string; full_name: string | null; email: string } | null;
     season: { name: string } | null;
   }[];
+}
+
+// ════════════════════════════════════════════════════════════════════════════
+// Private sessions
+// ════════════════════════════════════════════════════════════════════════════
+
+type Person = { id: string; full_name: string | null; email: string } | null;
+
+export type AdminBooking = {
+  id: string;
+  kind: "consultation" | "session";
+  status: "booked" | "completed" | "cancelled";
+  meeting_link: string | null;
+  student_note: string | null;
+  created_at: string;
+  slot: { id: string; starts_at: string; duration_minutes: number } | null;
+  profile: Person;
+};
+
+export type AdminSlot = {
+  id: string;
+  starts_at: string;
+  duration_minutes: number;
+  bookings: { id: string; status: string; kind: string; profile: Person }[];
+};
+
+export type AdminPurchase = {
+  id: string;
+  package: string;
+  credit_kind: string;
+  credits_total: number;
+  status: "paid" | "refunded";
+  source: string;
+  amount_cents: number | null;
+  currency: string | null;
+  created_at: string;
+  profile: Person;
+  bookings: { status: string }[];
+};
+
+const BOOKING_SELECT =
+  "id, kind, status, meeting_link, student_note, created_at, slot:availability_slots(id, starts_at, duration_minutes), profile:profiles(id, full_name, email)";
+
+/** Open + booked slots from yesterday onward. */
+export async function getAvailability(): Promise<AdminSlot[]> {
+  const db = createAdminClient();
+  const since = new Date(Date.now() - 86_400_000).toISOString();
+  const { data, error } = await db
+    .from("availability_slots")
+    .select("id, starts_at, duration_minutes, bookings(id, status, kind, profile:profiles(id, full_name, email))")
+    .gte("starts_at", since)
+    .order("starts_at")
+    .limit(500);
+  if (error) throw error;
+  return (data ?? []) as unknown as AdminSlot[];
+}
+
+export async function getBookings(filter: { userId?: string } = {}): Promise<AdminBooking[]> {
+  const db = createAdminClient();
+  let q = db.from("bookings").select(BOOKING_SELECT).order("created_at", { ascending: false }).limit(300);
+  if (filter.userId) q = q.eq("user_id", filter.userId);
+  const { data, error } = await q;
+  if (error) throw error;
+  return ((data ?? []) as unknown as AdminBooking[])
+    .filter((b) => b.slot)
+    .sort((a, b) => a.slot!.starts_at.localeCompare(b.slot!.starts_at));
+}
+
+export async function getSessionPurchases(filter: { userId?: string } = {}): Promise<AdminPurchase[]> {
+  const db = createAdminClient();
+  let q = db
+    .from("session_purchases")
+    .select("id, package, credit_kind, credits_total, status, source, amount_cents, currency, created_at, profile:profiles(id, full_name, email), bookings(status)")
+    .order("created_at", { ascending: false })
+    .limit(300);
+  if (filter.userId) q = q.eq("user_id", filter.userId);
+  const { data, error } = await q;
+  if (error) throw error;
+  return (data ?? []) as unknown as AdminPurchase[];
+}
+
+export function creditsUsed(p: AdminPurchase) {
+  return p.bookings.filter((b) => b.status !== "cancelled").length;
 }

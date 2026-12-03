@@ -7,12 +7,12 @@ export const metadata: Metadata = { title: "Checkout — Robia Milliner", robots
 
 const MESSAGES: Record<string, { title: string; intro: string }> = {
   full: {
-    title: "This season is full",
-    intro: "All places have been taken. Join the waiting list and you’ll be the first to hear when the next season opens.",
+    title: "The course is full",
+    intro: "All places have been taken. Join the waiting list and you’ll be the first to hear when places open up.",
   },
   closed: {
     title: "Enrolment is closed",
-    intro: "There’s no season open for booking right now. Get in touch to hear when the next one opens.",
+    intro: "The course isn’t open for sign-ups right now. Get in touch to hear when it reopens.",
   },
   setup: {
     title: "Payments coming soon",

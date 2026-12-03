@@ -27,6 +27,7 @@ export default async function CheckoutSuccessPage({
   const { session_id } = await searchParams;
   const session = await getPaidSession(session_id);
   const email = session?.customer_details?.email;
+  const isSessions = session?.metadata?.type === "sessions";
 
   if (!session) {
     return (
@@ -52,15 +53,21 @@ export default async function CheckoutSuccessPage({
       <AuthHeading
         eyebrow="Payment received"
         title="You’re in. Welcome"
-        intro="Thank you — your place is confirmed and your receipt is on its way."
+        intro={
+          isSessions
+            ? "Thank you — your private session is paid for and your receipt is on its way."
+            : "Thank you — your place on the course is confirmed and your receipt is on its way."
+        }
       />
       <div className="space-y-6 rounded-3xl bg-cream-dark p-7">
         <div className="flex items-start gap-4">
           <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-forest text-cream" aria-hidden="true">✉</span>
           <p className="leading-relaxed text-forest">
             We’ve emailed a <strong>login link</strong> to{" "}
-            <strong className="break-all">{email}</strong>. Click it to open your course area —
-            no password needed.
+            <strong className="break-all">{email}</strong>.{" "}
+            {isSessions
+              ? "Click it, then choose “1:1s” to pick a time from Robia’s calendar."
+              : "Click it to open your course area — no password needed."}
           </p>
         </div>
         <p className="text-sm text-stone">

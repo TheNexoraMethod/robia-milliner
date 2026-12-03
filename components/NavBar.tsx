@@ -4,11 +4,11 @@ import { useEffect, useState } from "react";
 import { NAV_CONTENT, SITE_CONFIG } from "@/lib/content";
 
 const NAV_LINKS = [
-  { label: "About", href: "#about" },
-  { label: "Programme", href: "#programme" },
-  { label: "How It Works", href: "#how-it-works" },
-  { label: "Pricing", href: "#pricing" },
-  { label: "FAQ", href: "#faq" },
+  { label: "About", href: "/#about" },
+  { label: "Course", href: "/#programme" },
+  { label: "Pricing", href: "/#pricing" },
+  { label: "1:1 Sessions", href: "/private-sessions" },
+  { label: "FAQ", href: "/#faq" },
 ];
 
 export default function NavBar() {
@@ -46,7 +46,7 @@ export default function NavBar() {
         }`}
       >
         <a
-          href="#top"
+          href="/#top"
           className="relative z-10 font-serif text-lg tracking-wide text-cream"
           onClick={() => setMenuOpen(false)}
         >
@@ -76,7 +76,7 @@ export default function NavBar() {
             {NAV_CONTENT.loginLink}
           </a>
           <a
-            href="#pricing"
+            href="/#pricing"
             className="hidden rounded-full bg-wood px-5 py-2.5 text-xs font-medium uppercase tracking-[0.18em] text-cream transition-colors hover:bg-wood-light sm:inline-block"
           >
             {NAV_CONTENT.applyButton}
@@ -142,7 +142,7 @@ export default function NavBar() {
 
         <div className="space-y-6">
           <a
-            href="#pricing"
+            href="/#pricing"
             onClick={() => setMenuOpen(false)}
             className="btn-primary w-full"
           >

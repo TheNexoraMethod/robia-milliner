@@ -12,23 +12,23 @@ export default async function SeasonsPage() {
 
   return (
     <div className="space-y-10">
-      <PageHeader eyebrow="Programme" title="Seasons & lessons" />
+      <PageHeader eyebrow="Course" title="Course & lessons" />
 
       <Card>
         {seasons.length === 0 ? (
-          <Empty>No seasons yet — create your first below.</Empty>
+          <Empty>No course yet — create it below.</Empty>
         ) : (
           <ul className="divide-y divide-forest/10">
             {seasons.map((s) => (
               <li key={s.id}>
                 <Link
-                  href={`/admin/seasons/${s.id}`}
+                  href={`/admin/courses/${s.id}`}
                   className="group flex flex-col gap-2 py-5 sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div>
                     <p className="font-serif text-2xl text-forest group-hover:text-wood">{s.name}</p>
                     <p className="text-sm text-stone">
-                      {formatPence(s.price_pence, s.currency)} · {s.placesTaken}/{s.capacity} places ·{" "}
+                      {formatPence(s.price_pence, s.currency)} · {s.placesTaken}{s.capacity != null ? `/${s.capacity}` : ""} students ·{" "}
                       {s.lessonCount} lesson{s.lessonCount === 1 ? "" : "s"}
                       {s.starts_on && ` · starts ${formatDate(s.starts_on)}`}
                     </p>
@@ -44,8 +44,8 @@ export default async function SeasonsPage() {
         )}
       </Card>
 
-      <Card title="Create a new season">
-        <EditForm action={saveSeason} submitLabel="Create season">
+      <Card title="Create a new course">
+        <EditForm action={saveSeason} submitLabel="Create course">
           <SeasonFields />
         </EditForm>
       </Card>

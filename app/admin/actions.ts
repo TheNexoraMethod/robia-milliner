@@ -58,7 +58,7 @@ function refreshAll() {
 // Clients
 // ════════════════════════════════════════════════════════════════════════════
 
-/** Add a client to a season (creates their account if they're new). */
+/** Give a client course access (creates their account if they're new). */
 export async function addClientToSeason(_prev: FormState, fd: FormData): Promise<FormState> {
   await requireAdmin();
 
@@ -72,7 +72,7 @@ export async function addClientToSeason(_prev: FormState, fd: FormData): Promise
   const values = { full_name: fullName, email, amount: str(fd, "amount"), admin_note: note ?? "" };
 
   if (!EMAIL_RE.test(email)) return { error: "Enter a valid email address.", values };
-  if (!UUID_RE.test(seasonId)) return { error: "Choose a season.", values };
+  if (!UUID_RE.test(seasonId)) return { error: "Choose a course.", values };
   if (Number.isNaN(amount)) return { error: "Amount should be a number, e.g. 200 or 200.00.", values };
 
   const db = createAdminClient();
@@ -82,7 +82,7 @@ export async function addClientToSeason(_prev: FormState, fd: FormData): Promise
     .select("id, name, capacity, currency, price_pence")
     .eq("id", seasonId)
     .maybeSingle();
-  if (!season) return { error: "That season no longer exists.", values };
+  if (!season) return { error: "That course no longer exists.", values };
 
   // Existing client?
   const { data: existing } = await db
@@ -99,7 +99,7 @@ export async function addClientToSeason(_prev: FormState, fd: FormData): Promise
       .eq("season_id", seasonId)
       .maybeSingle();
     if (current?.status === "paid") {
-      return { error: `${email} already has a place in ${season.name}.`, values };
+      return { error: `${email} already has access to ${season.name}.`, values };
     }
   }
 
@@ -109,9 +109,9 @@ export async function addClientToSeason(_prev: FormState, fd: FormData): Promise
     .select("id", { count: "exact", head: true })
     .eq("season_id", seasonId)
     .eq("status", "paid");
-  if ((count ?? 0) >= season.capacity) {
+  if (season.capacity != null && (count ?? 0) >= season.capacity) {
     return {
-      error: `${season.name} is full (${count}/${season.capacity}). Raise its capacity under Seasons to add more.`,
+      error: `${season.name} has reached its student limit (${count}/${season.capacity}). Raise or clear the limit under Course & lessons.`,
       values,
     };
   }
@@ -234,7 +234,7 @@ export async function deleteClient(_prev: FormState, fd: FormData): Promise<Form
 }
 
 // ════════════════════════════════════════════════════════════════════════════
-// Seasons
+// Courses (stored as "seasons")
 // ════════════════════════════════════════════════════════════════════════════
 
 export async function saveSeason(_prev: FormState, fd: FormData): Promise<FormState> {
@@ -243,15 +243,16 @@ export async function saveSeason(_prev: FormState, fd: FormData): Promise<FormSt
   const id = str(fd, "id");
   const name = str(fd, "name");
   const price = poundsToPence(str(fd, "price"));
-  const capacity = Number.parseInt(str(fd, "capacity"), 10);
+  const capacityRaw = str(fd, "capacity");
+  const capacity = capacityRaw ? Number.parseInt(capacityRaw, 10) : null;
   const status = oneOf(str(fd, "status"), SEASON_STATUSES);
   const values = Object.fromEntries(
     ["name", "slug", "theme", "description", "price", "capacity", "starts_on", "ends_on", "access_ends_on"].map((k) => [k, str(fd, k)])
   );
 
-  if (name.length < 2) return { error: "Give the season a name, e.g. “Spring 2027”.", values };
+  if (name.length < 2) return { error: "Give the course a name.", values };
   if (price === null || Number.isNaN(price)) return { error: "Enter a price, e.g. 200.", values };
-  if (!Number.isInteger(capacity) || capacity < 1 || capacity > 500) return { error: "Capacity must be a whole number (1–500).", values };
+  if (capacity !== null && (!Number.isInteger(capacity) || capacity < 1)) return { error: "Student limit must be a whole number, or empty for unlimited.", values };
   if (!status) return { error: "Choose a status.", values };
 
   const row = {
@@ -262,8 +263,6 @@ export async function saveSeason(_prev: FormState, fd: FormData): Promise<FormSt
     price_pence: price,
     capacity,
     status,
-    starts_on: dateOrNull(str(fd, "starts_on")),
-    ends_on: dateOrNull(str(fd, "ends_on")),
     access_ends_at: dateOrNull(str(fd, "access_ends_on"), true),
   };
 
@@ -275,14 +274,14 @@ export async function saveSeason(_prev: FormState, fd: FormData): Promise<FormSt
   if (result.error) {
     const msg =
       result.error.code === "23505"
-        ? "Another season already uses that web address (slug). Change the name or slug."
+        ? "Another course already uses that web address (slug). Change the name or slug."
         : result.error.message;
     return { error: msg, values };
   }
 
   refreshAll();
-  if (!id) redirect(`/admin/seasons/${result.data.id}?created=1`);
-  return { success: "Season saved." };
+  if (!id) redirect(`/admin/courses/${result.data.id}?created=1`);
+  return { success: "Course saved." };
 }
 
 // ════════════════════════════════════════════════════════════════════════════
@@ -302,7 +301,7 @@ export async function saveLesson(_prev: FormState, fd: FormData): Promise<FormSt
     ["title", "description", "phase", "position", "video_id", "duration_minutes", "available_from"].map((k) => [k, str(fd, k)])
   );
 
-  if (!UUID_RE.test(seasonId)) return { error: "Missing season.", values };
+  if (!UUID_RE.test(seasonId)) return { error: "Missing course.", values };
   if (title.length < 2) return { error: "Give the lesson a title.", values };
   if (![1, 2, 3].includes(phase)) return { error: "Choose a phase (1–3).", values };
   if (!Number.isInteger(position) || position < 0) return { error: "Order must be 0 or more.", values };

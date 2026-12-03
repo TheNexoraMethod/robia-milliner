@@ -1,14 +1,12 @@
 import {
   HERO_CONTENT,
   IMAGES,
-  PROGRAMME_CONFIG,
   MARQUEE_WORDS,
 } from "@/lib/content";
 import ArchPortrait from "@/components/ui/ArchPortrait";
 import MovementLine from "@/components/ui/MovementLine";
 
-function SeasonBadge() {
-  const text = `${PROGRAMME_CONFIG.currentSeasonName} · ${PROGRAMME_CONFIG.seasonalCap} places only · `;
+function CourseBadge() {
   return (
     <div className="relative h-28 w-28 sm:h-32 sm:w-32">
       <svg viewBox="0 0 100 100" className="h-full w-full animate-spin-slow" aria-hidden="true">
@@ -16,16 +14,14 @@ function SeasonBadge() {
           <path id="badge-circle" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0" />
         </defs>
         <circle cx="50" cy="50" r="49" fill="#7A5C3F" />
-        <text fill="#FAF7F0" fontSize="8.6" letterSpacing="2.2" style={{ textTransform: "uppercase" }}>
-          <textPath href="#badge-circle">{text}</textPath>
+        <text fill="#FAF7F0" fontSize="8.2" letterSpacing="1.6" style={{ textTransform: "uppercase" }}>
+          <textPath href="#badge-circle">{HERO_CONTENT.badgeText}</textPath>
         </text>
       </svg>
-      <span className="absolute inset-0 flex items-center justify-center font-serif text-2xl italic text-cream">
-        {PROGRAMME_CONFIG.seasonalCap}
+      <span className="absolute inset-0 flex items-center justify-center font-serif text-2xl text-cream" aria-hidden="true">
+        ✦
       </span>
-      <span className="sr-only">
-        {PROGRAMME_CONFIG.currentSeasonName}: {PROGRAMME_CONFIG.seasonalCap} places only
-      </span>
+      <span className="sr-only">{HERO_CONTENT.badgeText}</span>
     </div>
   );
 }
@@ -113,7 +109,7 @@ export default function HeroSection() {
               />
             </div>
             <div className="absolute -left-2 bottom-10 sm:left-0 lg:-left-12">
-              <SeasonBadge />
+              <CourseBadge />
             </div>
           </div>
         </div>

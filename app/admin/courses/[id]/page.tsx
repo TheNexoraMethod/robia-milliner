@@ -26,22 +26,22 @@ export default async function SeasonPage({
 
   return (
     <div className="space-y-8">
-      <Link href="/admin/seasons" className="text-sm text-wood underline-offset-4 hover:underline">
+      <Link href="/admin/courses" className="text-sm text-wood underline-offset-4 hover:underline">
         ← All seasons
       </Link>
 
-      <PageHeader eyebrow="Season" title={season.name}>
+      <PageHeader eyebrow="Course" title={season.name}>
         <div className="flex items-center gap-3">
           <Badge status={season.status} />
           <Link href={`/admin/clients?season=${season.id}`} className="btn-ghost-dark !px-5 !py-3">
-            {placesTaken}/{season.capacity} clients →
+            {placesTaken}{season.capacity != null ? `/${season.capacity}` : ""} students →
           </Link>
         </div>
       </PageHeader>
 
       {created && (
         <p role="status" className="rounded-2xl bg-forest/10 px-5 py-4 text-sm text-forest">
-          Season created. Add its lessons below, then set the status to “Open” when you’re ready.
+          Course created. Add its lessons below, then set the status to “Open” when you’re ready.
         </p>
       )}
 
@@ -97,8 +97,8 @@ export default async function SeasonPage({
       </Card>
 
       {/* Settings */}
-      <Card title="Season settings">
-        <EditForm action={saveSeason} submitLabel="Save season">
+      <Card title="Course settings">
+        <EditForm action={saveSeason} submitLabel="Save course">
           <SeasonFields season={season} />
         </EditForm>
       </Card>

@@ -73,6 +73,38 @@ export default function ProgrammePhasesSection() {
               </article>
             );
           })}
+
+          {/* Optional extra: private sessions (not part of the course) */}
+          {(() => {
+            const a = PHASES_CONTENT.addon;
+            const i = PHASES_CONTENT.phases.length;
+            return (
+              <article
+                className="relative overflow-hidden rounded-[2rem] border-2 border-dashed border-cream/25 bg-wood p-8 text-cream shadow-[0_-20px_50px_-30px_rgba(0,0,0,0.6)] sm:p-12 lg:sticky lg:top-[var(--stick)]"
+                style={{ "--stick": `${8 + i * 1.5}rem` } as React.CSSProperties}
+              >
+                <div className="flex items-start justify-between gap-6">
+                  <p className="eyebrow text-cream/70">{a.label}</p>
+                  <span className="font-serif text-7xl italic leading-none opacity-20 sm:text-8xl" aria-hidden="true">
+                    1:1
+                  </span>
+                </div>
+                <h3 className="mb-5 mt-4 max-w-md font-serif text-3xl leading-tight sm:text-4xl">{a.title}</h3>
+                <p className="mb-8 max-w-lg text-lg leading-relaxed text-cream/80">{a.description}</p>
+                <ul className="mb-8 grid gap-x-8 gap-y-3 border-t border-cream/20 pt-6 sm:grid-cols-2">
+                  {a.bullets.map((bullet) => (
+                    <li key={bullet} className="flex items-start gap-3 text-sm text-cream/80">
+                      <span className="mt-[0.45rem] h-1.5 w-1.5 flex-shrink-0 rounded-full bg-current text-cream/60" aria-hidden="true" />
+                      {bullet}
+                    </li>
+                  ))}
+                </ul>
+                <a href="#private-sessions" className="btn-ghost-light">
+                  {a.cta} <span aria-hidden="true">→</span>
+                </a>
+              </article>
+            );
+          })()}
         </div>
       </div>
     </section>

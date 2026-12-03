@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
-import { getClient, getSeasonsWithStats } from "@/lib/admin-queries";
+import { creditsUsed, getBookings, getClient, getSeasonsWithStats, getSessionPurchases } from "@/lib/admin-queries";
+import { PRIVATE_SESSIONS } from "@/lib/content";
+import LocalTime from "@/components/ui/LocalTime";
 import {
   deleteClient,
   sendClientLoginLink,
@@ -25,7 +27,12 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
 
-  const [result, seasons] = await Promise.all([getClient(id), getSeasonsWithStats()]);
+  const [result, seasons, purchases, bookings] = await Promise.all([
+    getClient(id),
+    getSeasonsWithStats(),
+    getSessionPurchases({ userId: id }),
+    getBookings({ userId: id }),
+  ]);
   if (!result) notFound();
   const { client, lessonsCompleted } = result;
 
@@ -34,7 +41,7 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
   );
   const otherSeasons = seasons
     .filter((s) => s.status !== "archived" && !enrolledSeasonIds.has(s.id))
-    .map((s) => ({ id: s.id, name: s.name, price_pence: s.price_pence, full: s.placesTaken >= s.capacity }));
+    .map((s) => ({ id: s.id, name: s.name, price_pence: s.price_pence, full: s.capacity != null && s.placesTaken >= s.capacity }));
 
   return (
     <div className="space-y-8">
@@ -77,11 +84,11 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
           </EditForm>
         </Card>
 
-        {/* Seasons / access */}
+        {/* Course access */}
         <div className="space-y-8 lg:col-span-2">
-          <Card title="Seasons & access">
+          <Card title="Course access">
             {client.enrollments.length === 0 ? (
-              <Empty>Not enrolled in any season yet.</Empty>
+              <Empty>Not on the course.</Empty>
             ) : (
               <ul className="space-y-6">
                 {client.enrollments.map((e) => (
@@ -135,14 +142,52 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
           </Card>
 
           {otherSeasons.length > 0 && (
-            <Card title="Add to another season">
+            <Card title="Give course access">
               <AddClientForm seasons={otherSeasons} fixedClient={{ email: client.email, fullName: client.full_name }} />
             </Card>
           )}
 
+          <Card title="Private 1:1 sessions">
+            {purchases.length === 0 ? (
+              <Empty>No private sessions bought.</Empty>
+            ) : (
+              <div className="space-y-5">
+                <ul className="space-y-2 text-sm">
+                  {purchases.map((p) => (
+                    <li key={p.id} className="flex flex-wrap justify-between gap-2 text-forest">
+                      <span>
+                        {PRIVATE_SESSIONS.packages.find((x) => x.id === p.package)?.name ?? p.package} ·{" "}
+                        {formatDate(p.created_at)}
+                        {p.status === "refunded" && " · refunded"}
+                      </span>
+                      <span className="text-stone">
+                        {creditsUsed(p)} of {p.credits_total} booked
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                {bookings.length > 0 && (
+                  <ul className="divide-y divide-forest/10 border-t border-forest/10 text-sm">
+                    {bookings.map((b) => (
+                      <li key={b.id} className="flex justify-between gap-3 py-2">
+                        <span className="text-forest">
+                          <LocalTime iso={b.slot!.starts_at} /> · {b.kind === "session" ? "1-hour session" : "Consultation"}
+                        </span>
+                        <Badge status={b.status === "booked" ? "open" : b.status === "completed" ? "paid" : "cancelled"} label={b.status} />
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <a href="/admin/sessions" className="text-sm text-wood underline-offset-4 hover:underline">
+                  Manage bookings →
+                </a>
+              </div>
+            )}
+          </Card>
+
           <Card title="Danger zone">
             <p className="mb-4 text-sm text-stone">
-              Permanently deletes this client’s account, seasons and progress. This can’t be undone.
+              Permanently deletes this client’s account, course access, private sessions and progress. This can’t be undone.
               To just stop access, use “Remove access” above instead.
             </p>
             <ActionForm

@@ -1,9 +1,9 @@
 // ─── Site-wide config ────────────────────────────────────────────────────────
 export const SITE_CONFIG = {
   siteName: "Robia Milliner",
-  title: "Robia Milliner — Seasonal Dance Programme",
+  title: "Robia Milliner — Online Dance Course",
   description:
-    "A seasonal three-phase dance programme for serious movers, guided by choreographer Robia Milliner.",
+    "A two-phase online dance course for serious movers, guided by choreographer Robia Milliner. Private 1:1 sessions available.",
   contactEmail: "robia@example.com",
   instagramHandle: "@robiamilliner",
   instagramUrl: "#",
@@ -29,19 +29,69 @@ export const IMAGES: {
 export const NAV_CONTENT = {
   applyButton: "Join",
   loginLink: "Student login",
-  mobileApplyButton: "Join this season",
+  mobileApplyButton: "Join the course",
 } as const;
 
-// ─── Programme constants ──────────────────────────────────────────────────────
+// ─── Course constants ─────────────────────────────────────────────────────────
+// The real checkout price comes from the course record in the admin area.
+// Keep priceLabel here in sync with it.
 export const PROGRAMME_CONFIG = {
-  seasonalCap: 10,
   price: 200,
   currency: "£",
   priceLabel: "£200",
-  pricePeriod: "per dancer, per season",
-  // Shown in the hero badge and on the pricing ticket. Update each season.
-  currentSeasonName: "Spring 2027",
+  pricePeriod: "one-off payment",
+  courseName: "Two-Phase Online Dance Course",
 } as const;
+
+// ─── Private 1:1 sessions ─────────────────────────────────────────────────────
+// Prices here ARE what Stripe charges (in cents). Change them here to update
+// both the website and checkout.
+export const PRIVATE_SESSIONS = {
+  currency: "usd",
+  // Robia's time zone: the times she enters in the admin area are in this zone.
+  // Students see every time converted to their own time zone automatically.
+  timezone: "Europe/London",
+  packages: [
+    {
+      id: "consultation",
+      name: "Consultation",
+      priceCents: 700,
+      priceLabel: "$7",
+      unit: "30 minutes",
+      creditKind: "consultation",
+      credits: 1,
+      description:
+        "A short call to talk through your goals, ask questions, and find out whether private sessions are right for you.",
+      badge: null,
+    },
+    {
+      id: "single",
+      name: "1:1 Session",
+      priceCents: 2000,
+      priceLabel: "$20",
+      unit: "1 hour",
+      creditKind: "session",
+      credits: 1,
+      description:
+        "A live one-to-one online session with Robia, focused entirely on your movement, your questions and your goals.",
+      badge: null,
+    },
+    {
+      id: "bundle_4",
+      name: "4-Session Bundle",
+      priceCents: 6500,
+      priceLabel: "$65",
+      unit: "4 × 1 hour",
+      creditKind: "session",
+      credits: 4,
+      description:
+        "Four one-hour sessions paid upfront — book them whenever suits you. Ideal for steady, guided progress.",
+      badge: "Save $15",
+    },
+  ],
+} as const;
+
+export type SessionPackage = (typeof PRIVATE_SESSIONS.packages)[number];
 
 // ─── Section content ──────────────────────────────────────────────────────────
 
@@ -49,14 +99,16 @@ export const HERO_CONTENT = {
   eyebrow: "By choreographer Robia Milliner",
   // Each line renders on its own row; italic lines get the accent style.
   headlineLines: [
-    { text: "Seasonal", italic: false },
-    { text: "Three-Phase", italic: true },
-    { text: "Programme", italic: false },
+    { text: "Two-Phase", italic: false },
+    { text: "Online Dance", italic: true },
+    { text: "Course", italic: false },
   ],
   subheading:
-    "A structured, intimate programme for serious dancers — exploring improvisation, hip hop and contemporary fusion, and one-to-one integration across three connected phases each season.",
-  primaryCta: "Join this season",
-  secondaryCta: "How the three phases work",
+    "A structured course for serious dancers — exploring guided improvisation and hip hop / contemporary fusion across two connected video phases, at your own pace.",
+  primaryCta: "Join the course",
+  secondaryCta: "How the two phases work",
+  // Text that circles the round badge on the hero image (keep it short, ~30 characters).
+  badgeText: "Online course · Your own pace · ",
 } as const;
 
 export const ABOUT_CONTENT = {
@@ -64,15 +116,15 @@ export const ABOUT_CONTENT = {
   heading: "About Robia",
   bio: [
     "Robia Milliner is a choreographer and movement artist with deep roots in hip hop, contemporary dance, and embodied practice. Her work centres on presence, musicality, and the intelligence of the moving body.",
-    "Drawing on years of performance and teaching, Robia created this seasonal programme to offer dancers a focused, recurring structure for serious artistic development — one that balances individual exploration with guided feedback and live connection.",
-    "Each season, Robia works with a small cohort of ten dancers, ensuring genuine depth of attention and a space where real growth can happen.",
+    "Drawing on years of performance and teaching, Robia created this course to offer dancers a focused structure for serious artistic development — one that balances individual exploration with clear, guided practice.",
+    "For dancers who want more personal attention, Robia also offers private 1:1 sessions online, tailored entirely to you.",
   ],
   imageAlt: "Portrait of Robia Milliner",
   quote: "The body already knows. My job is to help you listen to it.",
   stats: [
-    { value: "3", label: "Connected phases" },
-    { value: "10", label: "Dancers per season" },
-    { value: "1:1", label: "Live time with Robia" },
+    { value: "2", label: "Video phases" },
+    { value: "24/7", label: "Learn at your own pace" },
+    { value: "1:1", label: "Private sessions available" },
   ],
 } as const;
 
@@ -90,17 +142,17 @@ export const MARQUEE_WORDS = [
 ] as const;
 
 export const PHASES_CONTENT = {
-  eyebrow: "Programme structure",
-  heading: "The Three Phases",
+  eyebrow: "Course structure",
+  heading: "The Two Phases",
   subheading:
-    "Each season follows the same three-phase structure. The creative theme shifts season to season — the framework stays consistent, so dancers can deepen into it over time.",
+    "The course moves through two connected phases. Work through them at your own pace and return to the material as often as you like — the framework stays consistent, so you can keep deepening into it over time.",
   phases: [
     {
       number: "01",
       label: "Phase 1",
       title: "Guided Improvisation",
       description:
-        "A pre-recorded video session guiding you through a structured improvisation practice curated for this season's theme.",
+        "A pre-recorded video session guiding you through a structured improvisation practice.",
       bullets: [
         "Embodiment and physical presence",
         "Musicality and response to sound",
@@ -121,83 +173,93 @@ export const PHASES_CONTENT = {
         "Articulation and spatial awareness",
       ],
     },
-    {
-      number: "03",
-      label: "Phase 3",
-      title: "1:1 Online Session",
-      description:
-        "A live one-to-one session with Robia via Zoom, focused entirely on your experience of this season's material.",
-      bullets: [
-        "Integrating what you discovered in Phases 1 & 2",
-        "Direct feedback tailored to your practice",
-        "Questions, reflection, and next steps",
-        "Deepening your artistic direction",
-      ],
-    },
   ],
+  // Third card: the optional extra (not included in the course price).
+  addon: {
+    label: "Optional extra",
+    title: "Private 1:1 Sessions",
+    description:
+      "Want personal feedback? Book a live online session with Robia — separate from the course, whenever you’re ready.",
+    bullets: [
+      "Consultation from $7",
+      "1-hour session $20",
+      "4 sessions for $65",
+      "Pick a time that suits you",
+    ],
+    cta: "See private sessions",
+  },
 } as const;
 
 export const HOW_IT_WORKS_CONTENT = {
-  eyebrow: "The seasonal sequence",
+  eyebrow: "Step by step",
   heading: "How It Works",
   subheading:
-    "Each season follows a simple, clear sequence. Your private student area unlocks the moment your payment is confirmed.",
+    "A simple, clear sequence. Your private student area unlocks the moment your payment is confirmed.",
   steps: [
     {
       number: "1",
-      title: "Secure your place",
-      description:
-        "Pay securely online to join the current season. Places are limited to ten dancers — once the cohort is full, the season closes.",
+      title: "Join the course",
+      description: "Pay securely online. There are no application forms and nothing to wait for.",
     },
     {
       number: "2",
       title: "Log in & start Phase 1",
       description:
-        "We'll email you a login link straight away — no password needed. Your Guided Improvisation video for this season's theme unlocks in your private student area.",
+        "We'll email you a login link straight away — no password needed. Your Guided Improvisation video is waiting in your private student area.",
     },
     {
       number: "3",
-      title: "Receive Phase 2",
+      title: "Move into Phase 2",
       description:
-        "Your Hip Hop / Contemporary Fusion video follows — building on and extending the Phase 1 material, with fresh vocabulary and compositional tools.",
+        "Your Hip Hop / Contemporary Fusion video builds on and extends the Phase 1 material, with fresh vocabulary and compositional tools.",
     },
     {
       number: "4",
-      title: "Book your 1:1 session",
+      title: "Go deeper (optional)",
       description:
-        "Schedule your live one-to-one session with Robia at a time that works for both of you within the season window.",
+        "Want personal feedback? Book a private 1:1 session with Robia at a time that suits you.",
     },
     {
       number: "5",
-      title: "Continue and return",
+      title: "Keep practising",
       description:
-        "Carry the material forward into your own practice. When the next season opens, you're welcome to join again.",
+        "Return to the videos whenever you like and carry the material forward into your own practice.",
     },
   ],
 } as const;
 
 export const PRICING_CONTENT = {
-  eyebrow: "Join the current season",
+  eyebrow: "Join the course",
   heading: "Pricing & Access",
-  subheading: "One seasonal investment. Everything included.",
+  subheading: "One payment. Instant access.",
   intro:
     "Your videos unlock in your private student area the moment payment is confirmed.",
-  highlights: ["Secure card payment", "Instant private access", "Small, capped cohort"],
+  highlights: ["Secure card payment", "Instant private access", "Learn at your own pace"],
   card: {
     eyebrow: "Admit one dancer",
-    title: "Seasonal Three-Phase Programme",
+    tag: "Online course",
+    title: "Two-Phase Online Dance Course",
     // Change the price in PROGRAMME_CONFIG above; it is copied here automatically.
     price: PROGRAMME_CONFIG.priceLabel,
-    period: "per dancer, per season",
+    period: "one-off payment",
     includes: [
       "Phase 1 — Guided Improvisation video",
       "Phase 2 — Hip Hop / Contemporary Fusion video",
-      "One live 1:1 online session with Robia",
+      "Your own private student area",
     ],
-    cap: "Limited to 10 dancers per season",
-    cta: "Pay & join this season",
-    fullCta: "Season full — join the waiting list",
+    note: "Private 1:1 sessions are not included — they can be booked separately.",
+    cta: "Pay & join the course",
   },
+} as const;
+
+export const PRIVATE_SESSIONS_CONTENT = {
+  eyebrow: "Optional extra",
+  heading: "Private 1:1 Sessions",
+  subheading:
+    "Live online sessions with Robia, tailored entirely to you. Open to everyone — you don’t need to be on the course.",
+  steps: ["Choose an option", "Pay securely", "Pick a time from Robia’s calendar"],
+  buyButton: "Buy",
+  availabilityLink: "See Robia’s available times",
 } as const;
 
 export const FAQ_CONTENT = {
@@ -208,42 +270,42 @@ export const FAQ_CONTENT = {
   contactButton: "Ask a question",
   items: [
     {
-      question: "How many dancers are in each season?",
-      answer:
-        "Each seasonal cohort is capped at 10 dancers. This is a deliberate choice — it protects the depth of attention and ensures that Robia can offer genuine, tailored feedback in every 1:1 session.",
-    },
-    {
       question: "What does the £200 include?",
       answer:
-        "The £200 covers everything in that season: access to both pre-recorded video phases (Guided Improvisation and Hip Hop / Contemporary Fusion), plus one live 1:1 online session with Robia. There are no hidden fees.",
+        "The £200 gives you access to both pre-recorded video phases — Guided Improvisation and Hip Hop / Contemporary Fusion — in your own private student area. There are no hidden fees. Private 1:1 sessions are optional and booked separately.",
     },
     {
       question: "How long do I have access to the videos?",
       answer:
-        "Access details are confirmed when each season opens. The aim is to give dancers enough time to return to the videos within the season window and continue working with the material at their own pace.",
+        "Work through the course at your own pace and return to the videos whenever you like to keep developing the material.",
     },
     {
       question: "Do I need a certain level of experience?",
       answer:
-        "This programme is designed for dancers and movers who are serious about their practice — not necessarily professional, but genuinely curious and committed. If you're unsure whether it's right for you, reach out before joining.",
+        "This course is designed for dancers and movers who are serious about their practice — not necessarily professional, but genuinely curious and committed. If you're unsure whether it's right for you, book a consultation or reach out before joining.",
     },
     {
-      question: "What if I can't make my 1:1 session?",
+      question: "How do private 1:1 sessions work?",
       answer:
-        "Life happens. If you need to reschedule, get in touch as early as possible. Robia will do her best to find an alternative time within the season window.",
+        "Choose a consultation ($7), a single 1-hour session ($20) or a bundle of four ($65). After paying, you'll get a login link by email — then pick a time from Robia's available slots. Sessions take place online.",
     },
     {
-      question: "When does the next season open?",
+      question: "Can I reschedule a private session?",
       answer:
-        "Season dates and themes are announced via email and social media. The best way to stay informed is to follow along on Instagram or get in touch directly.",
+        "Yes. You can cancel a booking from your student area up to 24 hours before it starts, and the session goes back into your account so you can pick a new time. For anything closer than that, get in touch with Robia directly.",
+    },
+    {
+      question: "Do I need to buy the course to book a private session?",
+      answer:
+        "No — private sessions are open to everyone. Many dancers start with a consultation to see whether the course or 1:1 work is the right fit.",
     },
   ],
 } as const;
 
 export const FOOTER_CONTENT = {
   // The last word of ctaHeading is shown in italic.
-  ctaHeading: "Ready to move with us this season?",
-  ctaButton: "Claim your place",
-  note: "Seasonal dates, session formats, and programme details may evolve. Check back for updates or get in touch directly.",
+  ctaHeading: "Ready to start moving with Robia?",
+  ctaButton: "Join the course",
+  note: "Course content and session formats may evolve. Check back for updates or get in touch directly.",
   copyrightName: "Robia Milliner",
 } as const;

@@ -21,7 +21,7 @@ export default async function ClientsPage({
 
   const seasonOptions = seasons
     .filter((s) => s.status !== "archived")
-    .map((s) => ({ id: s.id, name: s.name, price_pence: s.price_pence, full: s.placesTaken >= s.capacity }));
+    .map((s) => ({ id: s.id, name: s.name, price_pence: s.price_pence, full: s.capacity != null && s.placesTaken >= s.capacity }));
 
   return (
     <div className="space-y-10">
@@ -46,10 +46,10 @@ export default async function ClientsPage({
           <select
             name="season"
             defaultValue={season}
-            aria-label="Filter by season"
+            aria-label="Filter by course"
             className="rounded-full border border-forest/20 bg-cream px-5 py-3 text-sm text-forest"
           >
-            <option value="">All seasons</option>
+            <option value="">Everyone</option>
             {seasons.map((s) => (
               <option key={s.id} value={s.id}>{s.name}</option>
             ))}
@@ -67,7 +67,7 @@ export default async function ClientsPage({
               <thead>
                 <tr className="border-b border-forest/10 text-[0.68rem] uppercase tracking-[0.18em] text-stone">
                   <th className="px-6 py-3 font-normal sm:px-0">Client</th>
-                  <th className="py-3 font-normal">Seasons</th>
+                  <th className="py-3 font-normal">Course</th>
                   <th className="py-3 font-normal">Joined</th>
                 </tr>
               </thead>
@@ -100,7 +100,7 @@ export default async function ClientsPage({
       <div id="add" className="scroll-mt-8">
         <Card title="Add a client">
           <p className="mb-6 max-w-2xl text-sm leading-relaxed text-stone">
-            Gives someone access to a season. If they’re new, an account is created for
+            Gives someone access to the course (e.g. a free place or a cash payment). If they’re new, an account is created for
             them automatically. They log in with their email address and never need a password.
           </p>
           <AddClientForm seasons={seasonOptions} />

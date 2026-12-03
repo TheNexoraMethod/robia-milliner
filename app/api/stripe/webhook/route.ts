@@ -4,13 +4,15 @@ import { revalidatePath } from "next/cache";
 import { getStripe } from "@/lib/stripe";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { countPaidPlaces, emailLoginLink, findOrCreateUser } from "@/lib/enrollments";
+import { getPackage } from "@/lib/sessions";
+import { notifyAdmin } from "@/lib/email";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /**
- * Stripe → our site. This is the ONLY place access is granted after payment.
- * The signature check proves the request really came from Stripe.
+ * Stripe → our site. This is the ONLY place access/credits are granted after
+ * payment. The signature check proves the request really came from Stripe.
  */
 export async function POST(request: NextRequest) {
   const secret = process.env.STRIPE_WEBHOOK_SECRET;
@@ -32,7 +34,9 @@ export async function POST(request: NextRequest) {
       case "checkout.session.completed":
       case "checkout.session.async_payment_succeeded": {
         const session = event.data.object as Stripe.Checkout.Session;
-        if (session.payment_status === "paid") await grantAccess(session);
+        if (session.payment_status !== "paid") break;
+        if (session.metadata?.type === "sessions") await grantSessionCredits(session);
+        else if (session.metadata?.season_id) await grantCourseAccess(session);
         break;
       }
       case "charge.refunded": {
@@ -43,39 +47,51 @@ export async function POST(request: NextRequest) {
     }
   } catch (err) {
     console.error(`[stripe webhook] ${event.type} failed:`, err);
-    // 500 tells Stripe to retry later.
-    return NextResponse.json({ error: "Processing failed" }, { status: 500 });
+    return NextResponse.json({ error: "Processing failed" }, { status: 500 }); // Stripe retries
   }
 
   return NextResponse.json({ received: true });
 }
 
-async function grantAccess(session: Stripe.Checkout.Session) {
-  const seasonId = session.metadata?.season_id;
-  const email = session.customer_details?.email ?? session.customer_email;
-  if (!seasonId || !email) throw new Error(`Session ${session.id} missing season or email`);
+// ─── Helpers ────────────────────────────────────────────────────────────────
 
+function buyerDetails(session: Stripe.Checkout.Session) {
+  const email = session.customer_details?.email ?? session.customer_email;
+  if (!email) throw new Error(`Session ${session.id} has no email`);
+  const fullName =
+    session.customer_details?.individual_name ?? session.customer_details?.name ?? null;
+  return { email, fullName };
+}
+
+function idOf(value: string | { id: string } | null | undefined) {
+  return typeof value === "string" ? value : value?.id ?? null;
+}
+
+function money(cents: number | null, currency: string | null) {
+  if (cents == null || !currency) return "";
+  return new Intl.NumberFormat("en-GB", { style: "currency", currency: currency.toUpperCase() }).format(cents / 100);
+}
+
+// ─── Course purchase ────────────────────────────────────────────────────────
+
+async function grantCourseAccess(session: Stripe.Checkout.Session) {
+  const seasonId = session.metadata!.season_id!;
   const db = createAdminClient();
 
-  // Already processed? (Stripe can deliver the same event more than once.)
   const { data: done } = await db
     .from("enrollments")
     .select("id")
     .eq("stripe_checkout_session_id", session.id)
     .eq("status", "paid")
     .maybeSingle();
-  if (done) return;
+  if (done) return; // Stripe can deliver the same event twice
 
-  const fullName =
-    session.customer_details?.individual_name ?? session.customer_details?.name ?? null;
+  const { email, fullName } = buyerDetails(session);
   const { userId } = await findOrCreateUser(db, email, fullName);
 
-  const { data: season } = await db.from("seasons").select("capacity").eq("id", seasonId).maybeSingle();
-  const overCapacity = season ? (await countPaidPlaces(db, seasonId)) >= season.capacity : false;
-
-  const paymentIntentId =
-    typeof session.payment_intent === "string" ? session.payment_intent : session.payment_intent?.id ?? null;
-  const customerId = typeof session.customer === "string" ? session.customer : session.customer?.id ?? null;
+  const { data: course } = await db.from("seasons").select("name, capacity").eq("id", seasonId).maybeSingle();
+  const overCapacity =
+    course?.capacity != null ? (await countPaidPlaces(db, seasonId)) >= course.capacity : false;
 
   const { error } = await db.from("enrollments").upsert(
     {
@@ -86,36 +102,95 @@ async function grantAccess(session: Stripe.Checkout.Session) {
       amount_pence: session.amount_total,
       currency: session.currency,
       stripe_checkout_session_id: session.id,
-      stripe_payment_intent_id: paymentIntentId,
-      stripe_customer_id: customerId,
+      stripe_payment_intent_id: idOf(session.payment_intent),
+      stripe_customer_id: idOf(session.customer),
       paid_at: new Date().toISOString(),
-      // Two people paying for the last place at the same moment is rare;
-      // they both get in, and Robia sees a flag on the client's page.
-      admin_note: overCapacity ? "⚠ Paid when the season was already full — check capacity." : null,
+      admin_note: overCapacity ? "⚠ Paid after the course limit was reached — check capacity." : null,
     },
     { onConflict: "user_id,season_id" }
   );
   if (error) throw error;
 
   const mailError = await emailLoginLink(email);
-  if (mailError) console.warn(`[stripe webhook] login email to client failed: ${mailError.message}`);
+  if (mailError) console.warn(`[stripe webhook] login email failed: ${mailError.message}`);
 
-  revalidatePath("/");
+  await notifyAdmin(`New student: ${fullName ?? email}`, [
+    `${fullName ?? "Someone"} (${email}) just bought ${course?.name ?? "the course"}.`,
+    `Paid: ${money(session.amount_total, session.currency)}`,
+  ]);
+
   revalidatePath("/admin", "layout");
 }
 
+// ─── Private-session purchase ───────────────────────────────────────────────
+
+async function grantSessionCredits(session: Stripe.Checkout.Session) {
+  const pkg = getPackage(session.metadata?.package);
+  if (!pkg) throw new Error(`Session ${session.id} has unknown package ${session.metadata?.package}`);
+
+  const db = createAdminClient();
+  const { data: done } = await db
+    .from("session_purchases")
+    .select("id")
+    .eq("stripe_checkout_session_id", session.id)
+    .maybeSingle();
+  if (done) return;
+
+  const { email, fullName } = buyerDetails(session);
+  const { userId } = await findOrCreateUser(db, email, fullName);
+
+  const { error } = await db.from("session_purchases").insert({
+    user_id: userId,
+    package: pkg.id,
+    credit_kind: pkg.creditKind,
+    credits_total: pkg.credits,
+    source: "stripe",
+    amount_cents: session.amount_total,
+    currency: session.currency,
+    stripe_checkout_session_id: session.id,
+    stripe_payment_intent_id: idOf(session.payment_intent),
+  });
+  if (error && error.code !== "23505") throw error; // 23505 = already recorded
+
+  const mailError = await emailLoginLink(email);
+  if (mailError) console.warn(`[stripe webhook] login email failed: ${mailError.message}`);
+
+  await notifyAdmin(`New 1:1 purchase: ${pkg.name}`, [
+    `${fullName ?? "Someone"} (${email}) bought: ${pkg.name} (${pkg.unit}).`,
+    `Paid: ${money(session.amount_total, session.currency)}`,
+    "They'll now pick a time from your availability.",
+  ]);
+
+  revalidatePath("/admin", "layout");
+}
+
+// ─── Refunds ────────────────────────────────────────────────────────────────
+
 async function markRefunded(charge: Stripe.Charge) {
-  const paymentIntentId =
-    typeof charge.payment_intent === "string" ? charge.payment_intent : charge.payment_intent?.id;
+  const paymentIntentId = idOf(charge.payment_intent);
   if (!paymentIntentId) return;
 
   const db = createAdminClient();
-  const { error } = await db
-    .from("enrollments")
-    .update({ status: "refunded" })
-    .eq("stripe_payment_intent_id", paymentIntentId);
-  if (error) throw error;
+  const [{ error: e1 }, { data: purchases, error: e2 }] = await Promise.all([
+    db.from("enrollments").update({ status: "refunded" }).eq("stripe_payment_intent_id", paymentIntentId),
+    db
+      .from("session_purchases")
+      .update({ status: "refunded" })
+      .eq("stripe_payment_intent_id", paymentIntentId)
+      .select("id"),
+  ]);
+  if (e1) throw e1;
+  if (e2) throw e2;
 
-  revalidatePath("/");
+  // Free up any upcoming slots booked with refunded credits.
+  if (purchases?.length) {
+    await db
+      .from("bookings")
+      .update({ status: "cancelled", cancelled_at: new Date().toISOString() })
+      .in("purchase_id", purchases.map((p) => p.id))
+      .eq("status", "booked");
+  }
+
   revalidatePath("/admin", "layout");
+  revalidatePath("/private-sessions");
 }

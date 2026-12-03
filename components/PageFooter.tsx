@@ -12,7 +12,7 @@ export default function PageFooter() {
           <h2 className="max-w-2xl font-serif text-5xl leading-[1.05] sm:text-6xl lg:text-7xl">
             <AccentHeading text={FOOTER_CONTENT.ctaHeading} accentClassName="text-wood-light" />
           </h2>
-          <a href="#pricing" className="btn-primary self-start lg:self-auto">
+          <a href="/#pricing" className="btn-primary self-start lg:self-auto">
             {FOOTER_CONTENT.ctaButton} — {PROGRAMME_CONFIG.priceLabel}
             <span aria-hidden="true">→</span>
           </a>
@@ -58,7 +58,7 @@ export default function PageFooter() {
       <div className="relative z-[2] border-t border-cream/10">
         <div className="mx-auto flex max-w-7xl flex-col gap-2 px-5 py-6 text-xs text-cream/35 sm:flex-row sm:justify-between sm:px-8">
           <p>&copy; {year} {FOOTER_CONTENT.copyrightName}. All rights reserved.</p>
-          <a href="#top" className="transition-colors hover:text-cream">Back to top ↑</a>
+          <a href="/#top" className="transition-colors hover:text-cream">Back to top ↑</a>
         </div>
       </div>
     </footer>

@@ -8,7 +8,7 @@ import { Checkbox, Input, Select, Textarea } from "./ui";
 type SeasonOption = { id: string; name: string; price_pence: number; full: boolean };
 
 /**
- * Adds a client to a season. If `fixedClient` is given (on a client's page),
+ * Gives a client course access. If `fixedClient` is given (on a client's page),
  * name/email are pre-filled and hidden.
  */
 export default function AddClientForm({
@@ -31,7 +31,7 @@ export default function AddClientForm({
   }, [state]);
 
   if (seasons.length === 0) {
-    return <p className="text-sm text-stone">Create a season first (Seasons &amp; lessons).</p>;
+    return <p className="text-sm text-stone">Create a course first (Course &amp; lessons).</p>;
   }
 
   const v = state?.error ? state.values : undefined;
@@ -54,7 +54,7 @@ export default function AddClientForm({
 
       <div className="grid gap-5 sm:grid-cols-3">
         <Select
-          label="Season"
+          label="Course"
           name="season_id"
           required
           options={seasons.map((s) => ({ value: s.id, label: s.full ? `${s.name} (full)` : s.name }))}
@@ -70,7 +70,7 @@ export default function AddClientForm({
           ]}
         />
         {source === "manual" && (
-          <Input label="Amount paid (£)" name="amount" inputMode="decimal" placeholder="Season price" defaultValue={v?.amount} />
+          <Input label="Amount paid (£)" name="amount" inputMode="decimal" placeholder="Course price" defaultValue={v?.amount} />
         )}
       </div>
 
@@ -90,7 +90,7 @@ export default function AddClientForm({
       />
 
       <div className="max-w-xs">
-        <SubmitButton pendingText="Adding…">{fixedClient ? "Add to season" : "Add client"}</SubmitButton>
+        <SubmitButton pendingText="Adding…">{fixedClient ? "Give access" : "Add client"}</SubmitButton>
       </div>
     </form>
   );

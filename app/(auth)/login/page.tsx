@@ -25,7 +25,7 @@ export default async function LoginPage({
       />
       <LoginForm notice={error ? NOTICES[error] : undefined} />
       <p className="mt-10 text-center text-sm text-stone">
-        Not enrolled yet? Places are added once you’ve joined a season.{" "}
+        Not a student yet? Join the course or book a private session from the main site.{" "}
         <a href={`mailto:${SITE_CONFIG.contactEmail}`} className="text-wood underline underline-offset-4">
           Get in touch
         </a>

@@ -17,8 +17,14 @@ export default async function DashboardLayout({ children }: { children: React.Re
             {SITE_CONFIG.siteName}
             <span className="text-wood-light">.</span>
           </Link>
-          <div className="flex items-center gap-2 sm:gap-4">
-            <Link href="/" className="hidden rounded-full px-4 py-2 text-sm text-cream/70 hover:bg-cream/10 hover:text-cream sm:inline-block">
+          <div className="flex items-center gap-1 sm:gap-2">
+            <Link href="/dashboard" className="rounded-full px-3 py-2 text-sm text-cream/70 hover:bg-cream/10 hover:text-cream">
+              Course
+            </Link>
+            <Link href="/dashboard/sessions" className="rounded-full px-3 py-2 text-sm text-cream/70 hover:bg-cream/10 hover:text-cream">
+              1:1s
+            </Link>
+            <Link href="/" className="hidden rounded-full px-3 py-2 text-sm text-cream/70 hover:bg-cream/10 hover:text-cream md:inline-block">
               Main site
             </Link>
             <form action={signOut}>
