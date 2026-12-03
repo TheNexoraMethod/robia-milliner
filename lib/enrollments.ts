@@ -1,5 +1,6 @@
 import "server-only";
 import { createAdminClient, createEmailSenderClient } from "@/lib/supabase/admin";
+import { getSiteUrl } from "@/lib/supabase/env";
 
 type Db = ReturnType<typeof createAdminClient>;
 
@@ -38,7 +39,9 @@ export async function findOrCreateUser(db: Db, email: string, fullName?: string 
 export async function emailLoginLink(email: string) {
   const { error } = await createEmailSenderClient().auth.signInWithOtp({
     email: email.trim().toLowerCase(),
-    options: { shouldCreateUser: false },
+    // Works with Supabase's default email template: the link signs in on
+    // Supabase, then lands on /auth/finish, which stores the session.
+    options: { shouldCreateUser: false, emailRedirectTo: `${getSiteUrl()}/auth/finish` },
   });
   return error;
 }

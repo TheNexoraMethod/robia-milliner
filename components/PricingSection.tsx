@@ -46,8 +46,14 @@ export default function PricingSection() {
               </div>
 
               <div className="mb-8 flex items-end gap-3">
-                <span className="font-serif text-7xl leading-none text-forest sm:text-8xl">{card.price}</span>
-                <span className="pb-2 text-sm text-stone">{card.period}</span>
+                {card.price ? (
+                  <>
+                    <span className="font-serif text-7xl leading-none text-forest sm:text-8xl">{card.price}</span>
+                    <span className="pb-2 text-sm text-stone">{card.period}</span>
+                  </>
+                ) : (
+                  <span className="font-serif text-4xl italic leading-none text-forest sm:text-5xl">Price coming soon</span>
+                )}
               </div>
 
               <ul className="space-y-4" aria-label="What's included">

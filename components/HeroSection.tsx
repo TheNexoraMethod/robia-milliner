@@ -73,7 +73,12 @@ export default function HeroSection() {
                   key={line.text}
                   className={`block ${line.italic ? "italic text-wood-light sm:pl-[8%]" : ""}`}
                 >
-                  {line.text}
+                  {line.text.split("-").map((part, j) => (
+                    <span key={j}>
+                      {j > 0 && <span className="text-white">-</span>}
+                      {part}
+                    </span>
+                  ))}
                 </span>
               ))}
             </h1>

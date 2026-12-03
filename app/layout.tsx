@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Playfair_Display, Inter } from "next/font/google";
 import "./globals.css";
 import { SITE_CONFIG } from "@/lib/content";
+import AuthLinkCatcher from "@/components/auth/AuthLinkCatcher";
 
 const playfair = Playfair_Display({
   subsets: ["latin"],
@@ -44,6 +45,7 @@ export default function RootLayout({
         >
           Skip to content
         </a>
+        <AuthLinkCatcher />
         {children}
       </body>
     </html>

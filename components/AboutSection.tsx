@@ -1,4 +1,4 @@
-import { ABOUT_CONTENT, IMAGES } from "@/lib/content";
+import { ABOUT_CONTENT, IMAGES, SITE_CONFIG } from "@/lib/content";
 import ArchPortrait from "@/components/ui/ArchPortrait";
 import Reveal from "@/components/ui/Reveal";
 import AccentHeading from "@/components/ui/AccentHeading";
@@ -63,6 +63,17 @@ export default function AboutSection() {
               </Reveal>
             ))}
           </div>
+
+          <Reveal delay={150}>
+            <a
+              href={SITE_CONFIG.instagramUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-8 inline-flex items-center gap-2 text-sm uppercase tracking-[0.18em] text-wood underline-offset-4 hover:underline"
+            >
+              {ABOUT_CONTENT.instagramLabel} · {SITE_CONFIG.instagramHandle} ↗
+            </a>
+          </Reveal>
 
           <Reveal delay={200}>
             <dl className="mt-14 grid grid-cols-3 border-t border-forest/15 pt-8">

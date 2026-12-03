@@ -58,10 +58,11 @@ export default function ProgrammePhasesSection() {
                 <h3 className="mb-5 mt-4 max-w-md font-serif text-3xl leading-tight sm:text-4xl">
                   {phase.title}
                 </h3>
-                <p className={`mb-8 max-w-lg text-lg leading-relaxed ${s.muted}`}>
-                  {phase.description}
-                </p>
+                {phase.description && (
+                  <p className={`mb-8 max-w-lg text-lg leading-relaxed ${s.muted}`}>{phase.description}</p>
+                )}
 
+                {phase.bullets.length > 0 && (
                 <ul className={`grid gap-x-8 gap-y-3 border-t pt-6 sm:grid-cols-2 ${s.rule}`}>
                   {phase.bullets.map((bullet) => (
                     <li key={bullet} className={`flex items-start gap-3 text-sm ${s.muted}`}>
@@ -70,6 +71,7 @@ export default function ProgrammePhasesSection() {
                     </li>
                   ))}
                 </ul>
+                )}
               </article>
             );
           })}

@@ -13,7 +13,8 @@ export default function PageFooter() {
             <AccentHeading text={FOOTER_CONTENT.ctaHeading} accentClassName="text-wood-light" />
           </h2>
           <a href="/#pricing" className="btn-primary self-start lg:self-auto">
-            {FOOTER_CONTENT.ctaButton} — {PROGRAMME_CONFIG.priceLabel}
+            {FOOTER_CONTENT.ctaButton}
+            {PROGRAMME_CONFIG.priceLabel && ` — ${PROGRAMME_CONFIG.priceLabel}`}
             <span aria-hidden="true">→</span>
           </a>
         </div>

@@ -55,7 +55,7 @@ export async function startCheckout() {
           unit_amount: course.price_pence,
           product_data: {
             name: course.name,
-            description: course.theme ?? "Two pre-recorded video phases with Robia Milliner",
+            description: course.theme ?? "Online dance course with Robia Milliner",
           },
         },
       },

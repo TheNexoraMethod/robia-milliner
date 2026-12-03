@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { emailLoginLink } from "@/lib/enrollments";
 
 export type FormState = {
   error?: string;
@@ -23,11 +24,7 @@ export async function sendLoginLink(_prev: FormState, formData: FormData): Promi
     return { error: "Enter a valid email address.", values: { email } };
   }
 
-  const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithOtp({
-    email,
-    options: { shouldCreateUser: false },
-  });
+  const error = await emailLoginLink(email);
 
   if (error?.code === "over_email_send_rate_limit" || error?.status === 429) {
     return {

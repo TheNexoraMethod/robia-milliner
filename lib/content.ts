@@ -6,7 +6,7 @@ export const SITE_CONFIG = {
     "The Space In-Between is an online dance course for serious movers, guided by choreographer Robia Milliner. Private 1:1 sessions available.",
   contactEmail: "robia@example.com",
   instagramHandle: "@robiamilliner",
-  instagramUrl: "#",
+  instagramUrl: "https://www.instagram.com/robiamilliner/",
 } as const;
 
 // ─── Images ───────────────────────────────────────────────────────────────────
@@ -38,7 +38,7 @@ export const NAV_CONTENT = {
 export const PROGRAMME_CONFIG = {
   price: 200,
   currency: "£",
-  priceLabel: "£200",
+  priceLabel: "", // e.g. "£200". Leave empty to show "Price coming soon".
   pricePeriod: "one-off payment",
   courseName: "The Space In-Between",
 } as const;
@@ -103,7 +103,7 @@ export const HERO_CONTENT = {
     { text: "In-Between", italic: true },
   ],
   subheading:
-    "A structured course for serious dancers — exploring guided improvisation and hip hop / contemporary fusion through pre-recorded video sessions, at your own pace.",
+    "A structured course for dancers, movers and curious people — exploring guided improvisation and hip hop / contemporary fusion through pre-recorded videos, at your own pace.",
   primaryCta: "Join the course",
   secondaryCta: "Inside the course",
   // Text that circles the round badge on the hero image (keep it short, ~30 characters).
@@ -114,10 +114,10 @@ export const ABOUT_CONTENT = {
   eyebrow: "Choreographer & movement artist",
   heading: "About Robia",
   bio: [
-    "Robia Milliner is a choreographer and movement artist with deep roots in hip hop, contemporary dance, and embodied practice. Her work centres on presence, musicality, and the intelligence of the moving body.",
-    "Drawing on years of performance and teaching, Robia created The Space In-Between to offer dancers a focused structure for serious artistic development — one that balances individual exploration with clear, guided practice.",
-    "For dancers who want more personal attention, Robia also offers private 1:1 sessions online, tailored entirely to you.",
+    "Robia Milliner is a professionally trained dancer, choreographer and movement director who studied at The BRIT School in London and has taught masterclasses worldwide. She works across commercial and theatre spaces with artists such as Beyoncé and RAYE, as well as brands including Apple and Dove.",
+    "Her Jamaican and Peruvian heritage deeply shapes her movement practice.",
   ],
+  instagramLabel: "Follow Robia on Instagram",
   imageAlt: "Portrait of Robia Milliner",
   quote: "The body already knows. My job is to help you listen to it.",
   stats: [
@@ -150,27 +150,16 @@ export const PHASES_CONTENT = {
       number: "01",
       label: "Phase 1",
       title: "Guided Improvisation",
-      description:
-        "A pre-recorded video session guiding you through a structured improvisation practice.",
-      bullets: [
-        "Embodiment and physical presence",
-        "Musicality and response to sound",
-        "Personal movement exploration",
-        "Releasing habitual patterns",
-      ],
+      // Course description: waiting for Robia. Fill in when ready.
+      description: "",
+      bullets: [] as string[],
     },
     {
       number: "02",
       label: "Phase 2",
       title: "Hip Hop / Contemporary Fusion",
-      description:
-        "A second pre-recorded video developing the material further through a hip hop and contemporary lens.",
-      bullets: [
-        "Blending contemporary and hip hop vocabulary",
-        "Texture, rhythm, and transitions",
-        "Fusion as a compositional tool",
-        "Articulation and spatial awareness",
-      ],
+      description: "",
+      bullets: [] as string[],
     },
   ],
   // Third card: the optional extra (not included in the course price).
@@ -269,9 +258,9 @@ export const FAQ_CONTENT = {
   contactButton: "Ask a question",
   items: [
     {
-      question: "What does the £200 include?",
+      question: "What does the course include?",
       answer:
-        "The £200 gives you access to both pre-recorded video phases — Guided Improvisation and Hip Hop / Contemporary Fusion — in your own private student area. There are no hidden fees. Private 1:1 sessions are optional and booked separately.",
+        "The course gives you access to both pre-recorded video phases — Guided Improvisation and Hip Hop / Contemporary Fusion — in your own private student area. There are no hidden fees. Private 1:1 sessions are optional and booked separately.",
     },
     {
       question: "How long do I have access to the videos?",
