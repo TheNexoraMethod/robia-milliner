@@ -14,7 +14,7 @@ alter table public.seasons add constraint seasons_capacity_check check (capacity
 
 -- Turn the starter "Spring 2027" row into the always-open course.
 update public.seasons
-set name = 'Two-Phase Online Dance Course',
+set name = 'The Space In-Between',
     slug = 'online-course',
     capacity = null
 where slug = 'spring-2027';

@@ -1,9 +1,9 @@
 // ─── Site-wide config ────────────────────────────────────────────────────────
 export const SITE_CONFIG = {
   siteName: "Robia Milliner",
-  title: "Robia Milliner — Online Dance Course",
+  title: "The Space In-Between — Online dance course by Robia Milliner",
   description:
-    "A two-phase online dance course for serious movers, guided by choreographer Robia Milliner. Private 1:1 sessions available.",
+    "The Space In-Between is an online dance course for serious movers, guided by choreographer Robia Milliner. Private 1:1 sessions available.",
   contactEmail: "robia@example.com",
   instagramHandle: "@robiamilliner",
   instagramUrl: "#",
@@ -40,7 +40,7 @@ export const PROGRAMME_CONFIG = {
   currency: "£",
   priceLabel: "£200",
   pricePeriod: "one-off payment",
-  courseName: "Two-Phase Online Dance Course",
+  courseName: "The Space In-Between",
 } as const;
 
 // ─── Private 1:1 sessions ─────────────────────────────────────────────────────
@@ -96,17 +96,16 @@ export type SessionPackage = (typeof PRIVATE_SESSIONS.packages)[number];
 // ─── Section content ──────────────────────────────────────────────────────────
 
 export const HERO_CONTENT = {
-  eyebrow: "By choreographer Robia Milliner",
+  eyebrow: "An online dance course by Robia Milliner",
   // Each line renders on its own row; italic lines get the accent style.
   headlineLines: [
-    { text: "Two-Phase", italic: false },
-    { text: "Online Dance", italic: true },
-    { text: "Course", italic: false },
+    { text: "The Space", italic: false },
+    { text: "In-Between", italic: true },
   ],
   subheading:
-    "A structured course for serious dancers — exploring guided improvisation and hip hop / contemporary fusion across two connected video phases, at your own pace.",
+    "A structured course for serious dancers — exploring guided improvisation and hip hop / contemporary fusion through pre-recorded video sessions, at your own pace.",
   primaryCta: "Join the course",
-  secondaryCta: "How the two phases work",
+  secondaryCta: "Inside the course",
   // Text that circles the round badge on the hero image (keep it short, ~30 characters).
   badgeText: "Online course · Your own pace · ",
 } as const;
@@ -116,13 +115,13 @@ export const ABOUT_CONTENT = {
   heading: "About Robia",
   bio: [
     "Robia Milliner is a choreographer and movement artist with deep roots in hip hop, contemporary dance, and embodied practice. Her work centres on presence, musicality, and the intelligence of the moving body.",
-    "Drawing on years of performance and teaching, Robia created this course to offer dancers a focused structure for serious artistic development — one that balances individual exploration with clear, guided practice.",
+    "Drawing on years of performance and teaching, Robia created The Space In-Between to offer dancers a focused structure for serious artistic development — one that balances individual exploration with clear, guided practice.",
     "For dancers who want more personal attention, Robia also offers private 1:1 sessions online, tailored entirely to you.",
   ],
   imageAlt: "Portrait of Robia Milliner",
   quote: "The body already knows. My job is to help you listen to it.",
   stats: [
-    { value: "2", label: "Video phases" },
+    { value: "Video", label: "Learn at home" },
     { value: "24/7", label: "Learn at your own pace" },
     { value: "1:1", label: "Private sessions available" },
   ],
@@ -143,9 +142,9 @@ export const MARQUEE_WORDS = [
 
 export const PHASES_CONTENT = {
   eyebrow: "Course structure",
-  heading: "The Two Phases",
+  heading: "Inside the Course",
   subheading:
-    "The course moves through two connected phases. Work through them at your own pace and return to the material as often as you like — the framework stays consistent, so you can keep deepening into it over time.",
+    "The Space In-Between moves through connected phases. Work through them at your own pace and return to the material as often as you like — the framework stays consistent, so you can keep deepening into it over time.",
   phases: [
     {
       number: "01",
@@ -238,7 +237,7 @@ export const PRICING_CONTENT = {
   card: {
     eyebrow: "Admit one dancer",
     tag: "Online course",
-    title: "Two-Phase Online Dance Course",
+    title: "The Space In-Between",
     // Change the price in PROGRAMME_CONFIG above; it is copied here automatically.
     price: PROGRAMME_CONFIG.priceLabel,
     period: "one-off payment",
@@ -282,7 +281,7 @@ export const FAQ_CONTENT = {
     {
       question: "Do I need a certain level of experience?",
       answer:
-        "This course is designed for dancers and movers who are serious about their practice — not necessarily professional, but genuinely curious and committed. If you're unsure whether it's right for you, book a consultation or reach out before joining.",
+        "The Space In-Between is designed for dancers and movers who are serious about their practice — not necessarily professional, but genuinely curious and committed. If you're unsure whether it's right for you, book a consultation or reach out before joining.",
     },
     {
       question: "How do private 1:1 sessions work?",

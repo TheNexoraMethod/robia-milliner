@@ -10,7 +10,7 @@ export function SeasonFields({ season }: { season?: Season }) {
     <>
       {season && <input type="hidden" name="id" value={season.id} />}
       <div className="grid gap-5 sm:grid-cols-2">
-        <Input label="Course name" name="name" required placeholder="Two-Phase Online Dance Course" defaultValue={season?.name} />
+        <Input label="Course name" name="name" required placeholder="The Space In-Between" defaultValue={season?.name} />
         <Input label="Subtitle (optional)" name="theme" placeholder="Shown on the checkout page" defaultValue={season?.theme ?? ""} />
       </div>
       <Textarea label="Description (optional)" name="description" defaultValue={season?.description ?? ""} hint="Shown to students on their dashboard." />

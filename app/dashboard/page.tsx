@@ -59,7 +59,7 @@ export default async function DashboardPage() {
               <p className="eyebrow mb-4 text-wood">The course</p>
               <h2 className="mb-4 font-serif text-2xl text-forest sm:text-3xl">You’re not on the course yet</h2>
               <p className="mb-8 max-w-xl leading-relaxed text-stone">
-                Join the Two-Phase Online Dance Course and your videos will appear right here.
+                Join The Space In-Between and your videos will appear right here.
               </p>
               <Link href="/#pricing" className="btn-primary">
                 See the course <span aria-hidden="true">→</span>
