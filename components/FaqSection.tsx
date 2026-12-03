@@ -1,63 +1,105 @@
 "use client";
 
-import { useState } from "react";
-import { FAQ_CONTENT } from "@/lib/content";
+import { useId, useState } from "react";
+import { FAQ_CONTENT, SITE_CONFIG } from "@/lib/content";
+import AccentHeading from "@/components/ui/AccentHeading";
 
-function FaqItem({ question, answer }: { question: string; answer: string }) {
-  const [open, setOpen] = useState(false);
+function FaqItem({
+  question,
+  answer,
+  index,
+  open,
+  onToggle,
+}: {
+  question: string;
+  answer: string;
+  index: number;
+  open: boolean;
+  onToggle: () => void;
+}) {
+  const id = useId();
 
   return (
-    <div className="border-b border-cream-darker last:border-0">
-      <button
-        className="w-full flex items-center justify-between py-6 text-left group"
-        onClick={() => setOpen(!open)}
-        aria-expanded={open}
-      >
-        <span className="font-serif text-forest text-lg group-hover:text-forest-light transition-colors pr-8 leading-snug">
-          {question}
-        </span>
-        <span
-          className="flex-shrink-0 text-forest transition-transform duration-300 ease-in-out"
-          style={{ transform: open ? "rotate(45deg)" : "rotate(0deg)" }}
-          aria-hidden="true"
+    <div className="border-b border-forest/15">
+      <h3>
+        <button
+          className="group flex w-full items-start gap-5 py-7 text-left"
+          onClick={onToggle}
+          aria-expanded={open}
+          aria-controls={`${id}-panel`}
+          id={`${id}-button`}
         >
-          <svg
-            width="18"
-            height="18"
-            viewBox="0 0 20 20"
-            fill="currentColor"
+          <span className="pt-1.5 font-sans text-xs text-wood">
+            {String(index + 1).padStart(2, "0")}
+          </span>
+          <span
+            className={`flex-1 font-serif text-xl leading-snug transition-colors sm:text-2xl ${
+              open ? "italic text-wood" : "text-forest group-hover:text-forest-light"
+            }`}
           >
-            <path d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" />
-          </svg>
-        </span>
-      </button>
-      {open && (
-        <div className="pb-6">
-          <p className="text-stone leading-relaxed">{answer}</p>
+            {question}
+          </span>
+          <span
+            className={`mt-1 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full border transition-all duration-300 ${
+              open ? "rotate-45 border-wood bg-wood text-cream" : "border-forest/25 text-forest"
+            }`}
+            aria-hidden="true"
+          >
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5">
+              <path d="M6 1v10M1 6h10" />
+            </svg>
+          </span>
+        </button>
+      </h3>
+
+      {/* grid-rows trick gives a smooth height animation without measuring */}
+      <div
+        id={`${id}-panel`}
+        role="region"
+        aria-labelledby={`${id}-button`}
+        className={`grid transition-[grid-template-rows] duration-500 ease-out ${
+          open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+        }`}
+      >
+        <div className="overflow-hidden">
+          <p className="pb-8 pl-10 pr-12 text-lg leading-relaxed text-stone">{answer}</p>
         </div>
-      )}
+      </div>
     </div>
   );
 }
 
 export default function FaqSection() {
+  const [openIndex, setOpenIndex] = useState<number | null>(0);
+
   return (
-    <section id="faq" className="bg-cream-dark py-24 lg:py-32">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Heading */}
-        <div className="max-w-xl mb-16">
-          <p className="text-wood text-xs tracking-[0.25em] uppercase font-sans mb-6">
-            Questions
-          </p>
-          <h2 className="font-serif text-forest text-4xl sm:text-5xl leading-tight">
-            {FAQ_CONTENT.heading}
-          </h2>
+    <section id="faq" className="bg-cream-dark py-24 lg:py-36">
+      <div className="mx-auto grid max-w-7xl gap-14 px-5 sm:px-8 lg:grid-cols-12 lg:gap-12">
+        <div className="lg:col-span-4">
+          <div className="lg:sticky lg:top-32">
+            <p className="eyebrow mb-6 text-wood">{FAQ_CONTENT.eyebrow}</p>
+            <h2 className="mb-8 font-serif text-5xl leading-[1.05] text-forest sm:text-6xl">
+              <AccentHeading text={FAQ_CONTENT.heading} />
+            </h2>
+            <p className="mb-8 max-w-sm leading-relaxed text-stone">
+              {FAQ_CONTENT.intro}
+            </p>
+            <a href={`mailto:${SITE_CONFIG.contactEmail}`} className="btn-ghost-dark">
+              {FAQ_CONTENT.contactButton}
+            </a>
+          </div>
         </div>
 
-        {/* Accordion */}
-        <div className="max-w-2xl">
+        <div className="border-t border-forest/15 lg:col-span-8">
           {FAQ_CONTENT.items.map((item, i) => (
-            <FaqItem key={i} question={item.question} answer={item.answer} />
+            <FaqItem
+              key={item.question}
+              index={i}
+              question={item.question}
+              answer={item.answer}
+              open={openIndex === i}
+              onToggle={() => setOpenIndex(openIndex === i ? null : i)}
+            />
           ))}
         </div>
       </div>

@@ -1,5 +1,4 @@
 // ─── Site-wide config ────────────────────────────────────────────────────────
-// Update paymentUrl when you wire up Stripe / another payment tool.
 export const SITE_CONFIG = {
   siteName: "Robia Milliner",
   title: "Robia Milliner — Seasonal Dance Programme",
@@ -8,7 +7,29 @@ export const SITE_CONFIG = {
   contactEmail: "robia@example.com",
   instagramHandle: "@robiamilliner",
   instagramUrl: "#",
-  paymentUrl: "#",
+} as const;
+
+// ─── Images ───────────────────────────────────────────────────────────────────
+// Paste the full public URL from Supabase Storage, in quotes, e.g.
+//   hero: "https://abcd1234.supabase.co/storage/v1/object/public/site-images/hero.jpg",
+// (or a local file in /public/images, e.g. "/images/hero.jpg").
+// Leave as null to show the styled placeholder.
+// Best results: portrait photos (taller than wide, roughly 3:4), at least 1200px tall.
+export const IMAGES: {
+  hero: string | null;
+  heroAlt: string;
+  about: string | null;
+} = {
+  hero: null,
+  heroAlt: "Robia Milliner dancing",
+  about: null,
+};
+
+// ─── Navigation ───────────────────────────────────────────────────────────────
+export const NAV_CONTENT = {
+  applyButton: "Join",
+  loginLink: "Student login",
+  mobileApplyButton: "Join this season",
 } as const;
 
 // ─── Programme constants ──────────────────────────────────────────────────────
@@ -18,20 +39,28 @@ export const PROGRAMME_CONFIG = {
   currency: "£",
   priceLabel: "£200",
   pricePeriod: "per dancer, per season",
+  // Shown in the hero badge and on the pricing ticket. Update each season.
+  currentSeasonName: "Spring 2027",
 } as const;
 
 // ─── Section content ──────────────────────────────────────────────────────────
 
 export const HERO_CONTENT = {
   eyebrow: "By choreographer Robia Milliner",
-  headline: "Seasonal\nThree-Phase\nProgramme",
+  // Each line renders on its own row; italic lines get the accent style.
+  headlineLines: [
+    { text: "Seasonal", italic: false },
+    { text: "Three-Phase", italic: true },
+    { text: "Programme", italic: false },
+  ],
   subheading:
     "A structured, intimate programme for serious dancers — exploring improvisation, hip hop and contemporary fusion, and one-to-one integration across three connected phases each season.",
-  primaryCta: "Apply for this season",
+  primaryCta: "Join this season",
   secondaryCta: "How the three phases work",
 } as const;
 
 export const ABOUT_CONTENT = {
+  eyebrow: "Choreographer & movement artist",
   heading: "About Robia",
   bio: [
     "Robia Milliner is a choreographer and movement artist with deep roots in hip hop, contemporary dance, and embodied practice. Her work centres on presence, musicality, and the intelligence of the moving body.",
@@ -39,9 +68,29 @@ export const ABOUT_CONTENT = {
     "Each season, Robia works with a small cohort of ten dancers, ensuring genuine depth of attention and a space where real growth can happen.",
   ],
   imageAlt: "Portrait of Robia Milliner",
+  quote: "The body already knows. My job is to help you listen to it.",
+  stats: [
+    { value: "3", label: "Connected phases" },
+    { value: "10", label: "Dancers per season" },
+    { value: "1:1", label: "Live time with Robia" },
+  ],
 } as const;
 
+// Words that scroll across the ribbon under the hero.
+export const MARQUEE_WORDS = [
+  "Improvisation",
+  "Musicality",
+  "Hip Hop",
+  "Contemporary",
+  "Presence",
+  "Fusion",
+  "Embodiment",
+  "Rhythm",
+  "Texture",
+] as const;
+
 export const PHASES_CONTENT = {
+  eyebrow: "Programme structure",
   heading: "The Three Phases",
   subheading:
     "Each season follows the same three-phase structure. The creative theme shifts season to season — the framework stays consistent, so dancers can deepen into it over time.",
@@ -89,21 +138,22 @@ export const PHASES_CONTENT = {
 } as const;
 
 export const HOW_IT_WORKS_CONTENT = {
+  eyebrow: "The seasonal sequence",
   heading: "How It Works",
   subheading:
-    "Each season follows a simple, clear sequence. Video access is granted after successful payment.",
+    "Each season follows a simple, clear sequence. Your private student area unlocks the moment your payment is confirmed.",
   steps: [
     {
       number: "1",
-      title: "Apply and pay",
+      title: "Secure your place",
       description:
-        "Submit your application and complete payment for the current season. Places are limited to ten dancers — once the cohort is full, the season closes.",
+        "Pay securely online to join the current season. Places are limited to ten dancers — once the cohort is full, the season closes.",
     },
     {
       number: "2",
-      title: "Receive Phase 1",
+      title: "Log in & start Phase 1",
       description:
-        "Before the season begins (or at its opening), you'll receive access to the Guided Improvisation video for this season's theme.",
+        "We'll email you a login link straight away — no password needed. Your Guided Improvisation video for this season's theme unlocks in your private student area.",
     },
     {
       number: "3",
@@ -121,17 +171,23 @@ export const HOW_IT_WORKS_CONTENT = {
       number: "5",
       title: "Continue and return",
       description:
-        "Carry the material forward into your own practice. When the next season opens, you're welcome to apply again.",
+        "Carry the material forward into your own practice. When the next season opens, you're welcome to join again.",
     },
   ],
 } as const;
 
 export const PRICING_CONTENT = {
+  eyebrow: "Join the current season",
   heading: "Pricing & Access",
   subheading: "One seasonal investment. Everything included.",
+  intro:
+    "Your videos unlock in your private student area the moment payment is confirmed.",
+  highlights: ["Secure card payment", "Instant private access", "Small, capped cohort"],
   card: {
+    eyebrow: "Admit one dancer",
     title: "Seasonal Three-Phase Programme",
-    price: "£200",
+    // Change the price in PROGRAMME_CONFIG above; it is copied here automatically.
+    price: PROGRAMME_CONFIG.priceLabel,
     period: "per dancer, per season",
     includes: [
       "Phase 1 — Guided Improvisation video",
@@ -139,12 +195,17 @@ export const PRICING_CONTENT = {
       "One live 1:1 online session with Robia",
     ],
     cap: "Limited to 10 dancers per season",
-    cta: "Apply and pay for this season",
+    cta: "Pay & join this season",
+    fullCta: "Season full — join the waiting list",
   },
 } as const;
 
 export const FAQ_CONTENT = {
+  eyebrow: "Questions",
   heading: "Frequently Asked Questions",
+  intro:
+    "Can’t find what you’re looking for? Robia is happy to answer questions before you join.",
+  contactButton: "Ask a question",
   items: [
     {
       question: "How many dancers are in each season?",
@@ -164,7 +225,7 @@ export const FAQ_CONTENT = {
     {
       question: "Do I need a certain level of experience?",
       answer:
-        "This programme is designed for dancers and movers who are serious about their practice — not necessarily professional, but genuinely curious and committed. If you're unsure whether it's right for you, reach out before applying.",
+        "This programme is designed for dancers and movers who are serious about their practice — not necessarily professional, but genuinely curious and committed. If you're unsure whether it's right for you, reach out before joining.",
     },
     {
       question: "What if I can't make my 1:1 session?",
@@ -180,6 +241,9 @@ export const FAQ_CONTENT = {
 } as const;
 
 export const FOOTER_CONTENT = {
+  // The last word of ctaHeading is shown in italic.
+  ctaHeading: "Ready to move with us this season?",
+  ctaButton: "Claim your place",
   note: "Seasonal dates, session formats, and programme details may evolve. Check back for updates or get in touch directly.",
   copyrightName: "Robia Milliner",
 } as const;

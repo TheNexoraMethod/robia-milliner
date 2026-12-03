@@ -1,54 +1,89 @@
 # Robia Milliner — Seasonal Dance Programme
 
-Marketing landing page built with Next.js 14, TypeScript, and Tailwind CSS.
+Next.js 15 (App Router) · React 19 · TypeScript · Tailwind CSS 3.
 
 ## Getting started
+
+Requires **Node.js 20 LTS or newer** (https://nodejs.org).
 
 ```bash
 npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+Open http://localhost:3000.
 
-## Editing content and pricing
+## Editing content
 
-All copy, pricing, and programme details live in [`lib/content.ts`](lib/content.ts). You can update:
+All copy, pricing and programme details live in [`lib/content.ts`](lib/content.ts).
 
 | What | Where in `lib/content.ts` |
 |---|---|
+| Photos (hero / about) | `IMAGES.hero`, `IMAGES.about` (put files in `public/images/`) |
+| Current season name | `PROGRAMME_CONFIG.currentSeasonName` |
 | Dancer cap per season | `PROGRAMME_CONFIG.seasonalCap` |
-| Season price | `PROGRAMME_CONFIG.price` / `PROGRAMME_CONFIG.priceLabel` |
-| Payment / booking link | `SITE_CONFIG.paymentUrl` |
-| Contact email | `SITE_CONFIG.contactEmail` |
-| Instagram handle & URL | `SITE_CONFIG.instagramHandle` / `SITE_CONFIG.instagramUrl` |
-| Hero headline & subheading | `HERO_CONTENT` |
-| About / bio copy | `ABOUT_CONTENT.bio` |
-| Phase descriptions & bullets | `PHASES_CONTENT.phases` |
-| How It Works steps | `HOW_IT_WORKS_CONTENT.steps` |
-| Pricing card text | `PRICING_CONTENT.card` |
-| FAQ questions & answers | `FAQ_CONTENT.items` |
+| Season price | `PROGRAMME_CONFIG.price` / `priceLabel`, `PRICING_CONTENT.card.price` |
+| Contact email / Instagram | `SITE_CONFIG` |
+| Hero headline (one entry per line, `italic: true` for the accent line) | `HERO_CONTENT.headlineLines` |
+| About bio, pull-quote, stats | `ABOUT_CONTENT` |
+| Scrolling word ribbon | `MARQUEE_WORDS` |
+| Phases, steps, pricing card, FAQ | `PHASES_CONTENT`, `HOW_IT_WORKS_CONTENT`, `PRICING_CONTENT`, `FAQ_CONTENT` |
 
-No component logic needs to change when updating copy.
+Section headings automatically set their **last word** in italic.
 
-## Replacing the portrait placeholder
+## Design system
 
-In [`components/AboutSection.tsx`](components/AboutSection.tsx), swap the placeholder `<div>` for a Next.js `<Image>` pointing to your photo asset.
-
-## Wiring up payment
-
-Set `SITE_CONFIG.paymentUrl` in `lib/content.ts` to your Stripe Checkout URL (or any other payment / booking link). The pricing CTA button reads directly from this value.
+- Colours: `forest`, `wood`, `cream`, `stone` in `tailwind.config.ts`.
+- Shared classes in `app/globals.css`: `.eyebrow`, `.btn-primary`, `.btn-forest`, `.btn-ghost-light`, `.btn-ghost-dark`, `.grain`.
+- UI primitives in `components/ui/`: `Reveal` (scroll animation), `ArchPortrait` (arched photo frame), `MovementLine`, `AccentHeading`.
+- All motion respects the visitor's "reduce motion" setting.
 
 ## Deployment
 
-Push to GitHub and connect the repo to [Vercel](https://vercel.com). No environment variables are required for the static marketing page.
+Push to GitHub and import the repo in Vercel.
 
-## Adding Supabase (future)
+## Accounts, admin & database (Supabase)
 
-1. `npm install @supabase/supabase-js`
-2. Add to `.env.local` and Vercel project settings:
+There is **no public sign-up**. Client accounts are created by the admin (or, later, automatically after payment). Everyone logs in with an emailed one-time link: no passwords.
+
+### Setup
+1. Copy `.env.example` to `.env.local` and fill in the three Supabase values.
+2. In Supabase → SQL Editor, run each file in [`supabase/migrations/`](supabase/migrations/) once, in order (`0001`, then `0002`).
+3. Supabase → Authentication → **Sign In / Providers**: turn **off** "Allow new users to sign up".
+4. Supabase → Authentication → **URL Configuration**: Site URL = your site (e.g. `http://localhost:3000`); add `http://localhost:3000/**` and your live domain to Redirect URLs.
+5. Supabase → Authentication → **Emails → Magic Link** template: set the link to
+   `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next=/dashboard`
+6. Create the admin: Authentication → Users → Add user (tick auto-confirm), then in SQL Editor:
+   ```sql
+   update public.profiles set role = 'admin', full_name = 'Robia Milliner' where email = 'robia@…';
    ```
-   NEXT_PUBLIC_SUPABASE_URL=your-project-url
-   NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
-   ```
-3. Uncomment the client in [`lib/supabaseClient.ts`](lib/supabaseClient.ts).
+
+### Routes
+| Route | Who | Purpose |
+|---|---|---|
+| `/login` | Everyone | Email me a login link |
+| `/auth/confirm` | — | Where login links land |
+| `/dashboard` | Signed-in clients | Student area |
+| `/admin` | Admins only | Overview, clients, seasons & lessons |
+
+### Security model
+- Access rules are enforced by the database (Row Level Security): lessons are readable only by clients with a **paid** place in that season.
+- The admin area uses the secret service-role key **only on the server**, and every admin page and action checks the user is an admin first. Non-admins get a 404.
+- Private admin notes are hidden from clients at the column level.
+
+## Payments (Stripe)
+
+Paying **is** signing up: the "Apply and pay" button opens Stripe Checkout for the currently **open** season (price and capacity come from the database). When Stripe confirms payment, `/api/stripe/webhook` creates the client's account, grants access, and emails them a login link.
+
+| Env var | Where to find it |
+|---|---|
+| `STRIPE_SECRET_KEY` | Stripe → Developers → API keys (`sk_test_…` while testing) |
+| `STRIPE_WEBHOOK_SECRET` | From `stripe listen` locally, or the webhook endpoint in production |
+
+**Local testing:** install the [Stripe CLI](https://docs.stripe.com/stripe-cli), then run
+`stripe listen --forward-to localhost:3000/api/stripe/webhook` and copy the `whsec_…` it prints. Pay with card `4242 4242 4242 4242`, any future date, any CVC.
+
+**Production webhook:** Stripe → Developers → Webhooks → Add endpoint `https://YOUR-DOMAIN/api/stripe/webhook` with events
+`checkout.session.completed`, `checkout.session.async_payment_succeeded`, `charge.refunded`.
+
+Full refunds made in Stripe automatically remove the client's access.

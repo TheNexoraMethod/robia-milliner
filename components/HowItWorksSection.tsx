@@ -1,59 +1,70 @@
 import { HOW_IT_WORKS_CONTENT } from "@/lib/content";
+import Reveal from "@/components/ui/Reveal";
+import AccentHeading from "@/components/ui/AccentHeading";
 
 export default function HowItWorksSection() {
+  const steps = HOW_IT_WORKS_CONTENT.steps;
+
   return (
-    <section id="how-it-works" className="bg-cream py-24 lg:py-32">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Heading */}
-        <div className="max-w-xl mb-16 lg:mb-20">
-          <p className="text-wood text-xs tracking-[0.25em] uppercase font-sans mb-6">
-            The seasonal sequence
-          </p>
-          <h2 className="font-serif text-forest text-4xl sm:text-5xl mb-6 leading-tight">
-            {HOW_IT_WORKS_CONTENT.heading}
-          </h2>
-          <p className="text-stone text-lg leading-relaxed">
+    <section id="how-it-works" className="bg-cream py-24 lg:py-36">
+      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+        <Reveal className="mb-16 grid gap-6 lg:mb-24 lg:grid-cols-12 lg:items-end">
+          <div className="lg:col-span-7">
+            <p className="eyebrow mb-6 text-wood">{HOW_IT_WORKS_CONTENT.eyebrow}</p>
+            <h2 className="font-serif text-5xl leading-[1.05] text-forest sm:text-6xl">
+              <AccentHeading text={HOW_IT_WORKS_CONTENT.heading} />
+            </h2>
+          </div>
+          <p className="text-lg leading-relaxed text-stone text-pretty lg:col-span-5">
             {HOW_IT_WORKS_CONTENT.subheading}
           </p>
-        </div>
+        </Reveal>
 
-        {/* Steps */}
-        <div className="max-w-2xl">
-          <ol aria-label="How the programme works">
-            {HOW_IT_WORKS_CONTENT.steps.map((step, index) => {
-              const isLast = index === HOW_IT_WORKS_CONTENT.steps.length - 1;
-              return (
-                <li key={step.number} className="flex gap-8 pb-12 last:pb-0 relative">
-                  {/* Connecting line */}
-                  {!isLast && (
-                    <div
-                      className="absolute left-5 top-10 bottom-0 w-px bg-forest/20"
-                      aria-hidden="true"
-                    />
-                  )}
+        <ol
+          aria-label="How the programme works"
+          className="relative grid gap-0 lg:grid-cols-5 lg:gap-6"
+        >
+          {/* Horizontal rule behind the badges — desktop */}
+          <div
+            className="absolute left-0 right-0 top-7 hidden h-px bg-[image:repeating-linear-gradient(90deg,#7A5C3F_0_6px,transparent_6px_14px)] opacity-50 lg:block"
+            aria-hidden="true"
+          />
 
-                  {/* Step badge */}
-                  <div
-                    className="flex-shrink-0 w-10 h-10 rounded-full bg-forest flex items-center justify-center z-10"
-                    aria-hidden="true"
-                  >
-                    <span className="text-cream text-sm font-serif">
-                      {step.number}
-                    </span>
-                  </div>
+          {steps.map((step, i) => (
+            <Reveal
+              as="li"
+              key={step.number}
+              delay={i * 90}
+              className="relative flex gap-6 pb-12 last:pb-0 lg:flex-col lg:gap-8 lg:pb-0"
+            >
+              {/* Vertical connector — mobile */}
+              {i < steps.length - 1 && (
+                <div
+                  className="absolute bottom-0 left-7 top-14 w-px bg-forest/15 lg:hidden"
+                  aria-hidden="true"
+                />
+              )}
 
-                  {/* Content */}
-                  <div className="pt-1.5">
-                    <h3 className="font-serif text-forest text-xl mb-2">
-                      {step.title}
-                    </h3>
-                    <p className="text-stone leading-relaxed">{step.description}</p>
-                  </div>
-                </li>
-              );
-            })}
-          </ol>
-        </div>
+              <div
+                className={`relative z-10 flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-full font-serif text-xl ${
+                  i === steps.length - 1
+                    ? "bg-wood text-cream"
+                    : "border border-forest/20 bg-cream text-forest"
+                }`}
+                aria-hidden="true"
+              >
+                {step.number}
+              </div>
+
+              <div className="pt-2 lg:pt-0">
+                <h3 className="mb-3 font-serif text-2xl leading-tight text-forest">
+                  {step.title}
+                </h3>
+                <p className="leading-relaxed text-stone">{step.description}</p>
+              </div>
+            </Reveal>
+          ))}
+        </ol>
       </div>
     </section>
   );

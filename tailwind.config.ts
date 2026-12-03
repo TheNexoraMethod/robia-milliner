@@ -8,6 +8,7 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      // Brand palette — unchanged from the original build.
       colors: {
         forest: {
           DEFAULT: "#2C4A2E",
@@ -31,6 +32,32 @@ const config: Config = {
       fontFamily: {
         serif: ["var(--font-playfair)", "Georgia", "serif"],
         sans: ["var(--font-inter)", "system-ui", "sans-serif"],
+      },
+      borderRadius: {
+        arch: "999px 999px 0 0",
+      },
+      keyframes: {
+        marquee: {
+          from: { transform: "translateX(0)" },
+          to: { transform: "translateX(-50%)" },
+        },
+        draw: {
+          from: { strokeDashoffset: "1" },
+          to: { strokeDashoffset: "0" },
+        },
+        "spin-slow": {
+          to: { transform: "rotate(360deg)" },
+        },
+        float: {
+          "0%, 100%": { transform: "translateY(0)" },
+          "50%": { transform: "translateY(-10px)" },
+        },
+      },
+      animation: {
+        marquee: "marquee 40s linear infinite",
+        draw: "draw 3.2s cubic-bezier(.65,0,.35,1) forwards",
+        "spin-slow": "spin-slow 28s linear infinite",
+        float: "float 7s ease-in-out infinite",
       },
     },
   },

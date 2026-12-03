@@ -1,66 +1,78 @@
 import { PHASES_CONTENT } from "@/lib/content";
+import Reveal from "@/components/ui/Reveal";
+import AccentHeading from "@/components/ui/AccentHeading";
+
+const CARD_STYLES = [
+  { card: "bg-cream text-forest", muted: "text-stone", accent: "text-wood", rule: "border-forest/15" },
+  { card: "bg-cream-dark text-forest", muted: "text-stone", accent: "text-wood", rule: "border-forest/15" },
+  { card: "bg-wood text-cream", muted: "text-cream/75", accent: "text-cream/60", rule: "border-cream/20" },
+];
 
 export default function ProgrammePhasesSection() {
   return (
-    <section id="programme" className="bg-cream-dark py-24 lg:py-32">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Heading */}
-        <div className="max-w-2xl mb-16 lg:mb-20">
-          <p className="text-wood text-xs tracking-[0.25em] uppercase font-sans mb-6">
-            Programme structure
-          </p>
-          <h2 className="font-serif text-forest text-4xl sm:text-5xl mb-6 leading-tight">
-            {PHASES_CONTENT.heading}
-          </h2>
-          <p className="text-stone text-lg leading-relaxed">
-            {PHASES_CONTENT.subheading}
-          </p>
+    <section id="programme" className="grain relative bg-forest-dark py-24 lg:py-36">
+      <div className="relative z-[2] mx-auto grid max-w-7xl gap-14 px-5 sm:px-8 lg:grid-cols-12 lg:gap-12">
+        {/* Sticky intro */}
+        <div className="lg:col-span-5">
+          <div className="lg:sticky lg:top-32">
+            <Reveal>
+              <p className="eyebrow mb-6 text-wood-light">{PHASES_CONTENT.eyebrow}</p>
+              <h2 className="mb-6 font-serif text-5xl leading-[1.05] text-cream sm:text-6xl">
+                <AccentHeading text={PHASES_CONTENT.heading} accentClassName="text-wood-light" />
+              </h2>
+              <p className="max-w-md text-lg leading-relaxed text-cream/65 text-pretty">
+                {PHASES_CONTENT.subheading}
+              </p>
+            </Reveal>
+
+            {/* Phase index — desktop only */}
+            <ol className="mt-12 hidden space-y-3 lg:block">
+              {PHASES_CONTENT.phases.map((p) => (
+                <li key={p.number} className="flex items-center gap-4 text-sm text-cream/50">
+                  <span className="font-serif text-wood-light">{p.number}</span>
+                  <span className="h-px w-8 bg-cream/20" aria-hidden="true" />
+                  {p.title}
+                </li>
+              ))}
+            </ol>
+          </div>
         </div>
 
-        {/* Phase cards */}
-        <div className="grid md:grid-cols-3 gap-6 lg:gap-8">
-          {PHASES_CONTENT.phases.map((phase) => (
-            <article
-              key={phase.number}
-              className="bg-cream border-t-4 border-forest p-8 lg:p-10 flex flex-col relative overflow-hidden"
-            >
-              {/* Decorative number watermark */}
-              <span
-                className="absolute -top-3 -right-1 font-serif text-[9rem] leading-none text-forest/5 select-none pointer-events-none"
-                aria-hidden="true"
+        {/* Stacking cards */}
+        <div className="space-y-6 lg:col-span-7 lg:space-y-10">
+          {PHASES_CONTENT.phases.map((phase, i) => {
+            const s = CARD_STYLES[i % CARD_STYLES.length];
+            return (
+              <article
+                key={phase.number}
+                className={`relative overflow-hidden rounded-[2rem] p-8 shadow-[0_-20px_50px_-30px_rgba(0,0,0,0.6)] sm:p-12 lg:sticky lg:top-[var(--stick)] ${s.card}`}
+                style={{ "--stick": `${8 + i * 1.5}rem` } as React.CSSProperties}
               >
-                {phase.number}
-              </span>
+                <div className="flex items-start justify-between gap-6">
+                  <p className={`eyebrow ${s.accent}`}>{phase.label}</p>
+                  <span className="font-serif text-7xl italic leading-none opacity-20 sm:text-8xl" aria-hidden="true">
+                    {phase.number}
+                  </span>
+                </div>
 
-              <div className="relative z-10 flex flex-col flex-1">
-                <p className="text-wood text-xs tracking-[0.2em] uppercase font-sans mb-4">
-                  {phase.label}
-                </p>
-                <h3 className="font-serif text-forest text-2xl lg:text-3xl mb-5 leading-snug">
+                <h3 className="mb-5 mt-4 max-w-md font-serif text-3xl leading-tight sm:text-4xl">
                   {phase.title}
                 </h3>
-                <p className="text-stone text-base leading-relaxed mb-8">
+                <p className={`mb-8 max-w-lg text-lg leading-relaxed ${s.muted}`}>
                   {phase.description}
                 </p>
-                <ul className="mt-auto space-y-3">
-                  {phase.bullets.map((bullet, i) => (
-                    <li
-                      key={i}
-                      className="flex items-start gap-3 text-sm text-stone"
-                    >
-                      <span
-                        className="text-wood mt-px flex-shrink-0 font-sans"
-                        aria-hidden="true"
-                      >
-                        —
-                      </span>
-                      <span>{bullet}</span>
+
+                <ul className={`grid gap-x-8 gap-y-3 border-t pt-6 sm:grid-cols-2 ${s.rule}`}>
+                  {phase.bullets.map((bullet) => (
+                    <li key={bullet} className={`flex items-start gap-3 text-sm ${s.muted}`}>
+                      <span className={`mt-[0.45rem] h-1.5 w-1.5 flex-shrink-0 rounded-full bg-current ${s.accent}`} aria-hidden="true" />
+                      {bullet}
                     </li>
                   ))}
                 </ul>
-              </div>
-            </article>
-          ))}
+              </article>
+            );
+          })}
         </div>
       </div>
     </section>
