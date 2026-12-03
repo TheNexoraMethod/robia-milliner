@@ -1,4 +1,5 @@
-import { HOW_IT_WORKS_CONTENT } from "@/lib/content";
+import Image from "next/image";
+import { HOW_IT_WORKS_CONTENT, IMAGES } from "@/lib/content";
 import Reveal from "@/components/ui/Reveal";
 import AccentHeading from "@/components/ui/AccentHeading";
 
@@ -6,8 +7,15 @@ export default function HowItWorksSection() {
   const steps = HOW_IT_WORKS_CONTENT.steps;
 
   return (
-    <section id="how-it-works" className="bg-cream py-24 lg:py-36">
-      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+    <section id="how-it-works" className="relative overflow-hidden bg-cream py-24 lg:py-36">
+      {IMAGES.howItWorks && (
+        <div className="absolute inset-0" aria-hidden="true">
+          <Image src={IMAGES.howItWorks} alt="" fill sizes="100vw" className="object-cover" />
+          {/* Cream wash keeps the text readable and the colours on-brand. */}
+          <div className="absolute inset-0 bg-cream/[0.88]" />
+        </div>
+      )}
+      <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
         <Reveal className="mb-16 grid gap-6 lg:mb-24 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-7">
             <p className="eyebrow mb-6 text-wood">{HOW_IT_WORKS_CONTENT.eyebrow}</p>

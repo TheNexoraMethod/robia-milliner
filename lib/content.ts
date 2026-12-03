@@ -19,10 +19,13 @@ export const IMAGES: {
   hero: string | null;
   heroAlt: string;
   about: string | null;
+  // Faded background behind "How It Works". Landscape, about 2400 × 1400 px.
+  howItWorks: string | null;
 } = {
-  hero: null,
+  hero: "https://srybqwzjwarmavgifwcb.supabase.co/storage/v1/object/public/site-images/hero.jpg",
   heroAlt: "Robia Milliner dancing",
-  about: null,
+  about: "https://srybqwzjwarmavgifwcb.supabase.co/storage/v1/object/public/site-images/about.jpeg",
+  howItWorks: "https://srybqwzjwarmavgifwcb.supabase.co/storage/v1/object/public/site-images/how-it-works.jpg",
 };
 
 // ─── Navigation ───────────────────────────────────────────────────────────────
