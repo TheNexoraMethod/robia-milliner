@@ -62,8 +62,10 @@ There is **no public sign-up**. Client accounts are created by the admin (or, la
 | Route | Who | Purpose |
 |---|---|---|
 | `/login` | Everyone | Email me a login link |
-| `/auth/confirm` | — | Where login links land |
-| `/dashboard` | Signed-in clients | Student area |
+| `/auth/finish` | — | Where login links land (works with the default Supabase email) |
+| `/auth/confirm` | — | Alternative landing point if a custom email template is used |
+| `/dashboard` | Signed-in clients | Student area: lessons, progress, 1:1s |
+| `/dashboard/lessons/[id]` | Paid students (and admins, to preview) | Watch a lesson |
 | `/admin` | Admins only | Overview, clients, seasons & lessons |
 
 ### Security model
@@ -98,3 +100,11 @@ Full refunds made in Stripe automatically remove the client's access.
 - Optional emails (booking confirmations, alerts to Robia) need `RESEND_API_KEY`, `EMAIL_FROM` and `ADMIN_NOTIFY_EMAIL`.
 
 Note: in the database, the course is stored in the `seasons` table (a leftover name). The site and admin call it "course".
+
+## Course videos (Bunny Stream)
+1. bunny.net → **Stream → Add Video Library**, then upload the videos.
+2. Library → **Security**: turn on **Token Authentication**, add the site's domain under **Allowed domains**, turn **off** "Allow direct play" and "MP4 fallback".
+3. In Vercel, add `BUNNY_LIBRARY_ID` (API tab) and `BUNNY_TOKEN_KEY` (Security tab, secret), then redeploy.
+4. Admin → **Course & lessons** → add a lesson per video, paste its **Video ID**, tick **Published**.
+
+How it is protected: the player link for a video is signed on the server only after checking the student has a paid place (database rules plus an extra check), and it expires after 6 hours. Without a valid signature, Bunny refuses to play the video. No host can prevent screen recording.

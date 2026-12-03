@@ -1,33 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/server";
+import { formatDuration, getMyCourses } from "@/lib/course";
 import { requireUser } from "@/lib/auth";
 import { getMySessions } from "@/lib/student-sessions";
 import AccentHeading from "@/components/ui/AccentHeading";
 import LocalTime from "@/components/ui/LocalTime";
-import { PRIVATE_SESSIONS } from "@/lib/content";
+import { PHASES_CONTENT, PRIVATE_SESSIONS } from "@/lib/content";
 
 export const metadata: Metadata = { title: "My course — Robia Milliner" };
-
-type EnrollmentRow = {
-  id: string;
-  season: { name: string; theme: string | null; description: string | null } | null;
-};
 
 export default async function DashboardPage() {
   const { profile } = await requireUser("/dashboard");
 
-  const supabase = await createClient();
-  const [{ data }, sessions] = await Promise.all([
-    supabase
-      .from("enrollments")
-      .select("id, season:seasons(name, theme, description)")
-      .eq("status", "paid")
-      .order("paid_at", { ascending: false }),
-    getMySessions(),
-  ]);
-
-  const enrollments = (data ?? []) as unknown as EnrollmentRow[];
+  const [courses, sessions] = await Promise.all([getMyCourses(), getMySessions()]);
   const firstName = profile.fullName?.split(" ")[0] ?? "dancer";
   const credits = sessions.credits.session + sessions.credits.consultation;
   const next = sessions.upcoming[0];
@@ -54,7 +39,7 @@ export default async function DashboardPage() {
       <div className="grid gap-6 lg:grid-cols-5">
         {/* Course */}
         <div className="lg:col-span-3">
-          {enrollments.length === 0 ? (
+          {courses.length === 0 ? (
             <section className="h-full rounded-[2rem] bg-cream-dark p-8 sm:p-10">
               <p className="eyebrow mb-4 text-wood">The course</p>
               <h2 className="mb-4 font-serif text-2xl text-forest sm:text-3xl">You’re not on the course yet</h2>
@@ -66,17 +51,7 @@ export default async function DashboardPage() {
               </Link>
             </section>
           ) : (
-            enrollments.map((e) => (
-              <article key={e.id} className="h-full rounded-[2rem] bg-forest p-8 text-cream sm:p-10">
-                <p className="eyebrow mb-4 text-wood-light">Your course</p>
-                <h2 className="mb-2 font-serif text-3xl">{e.season?.name}</h2>
-                {e.season?.theme && <p className="mb-4 italic text-cream/80">{e.season.theme}</p>}
-                {e.season?.description && (
-                  <p className="mb-6 text-sm leading-relaxed text-cream/70">{e.season.description}</p>
-                )}
-                <p className="text-sm text-cream/50">Your lessons will appear here soon.</p>
-              </article>
-            ))
+            courses.map((c) => <CourseCard key={c.id} course={c} />)
           )}
         </div>
 
@@ -106,5 +81,77 @@ export default async function DashboardPage() {
         </section>
       </div>
     </div>
+  );
+}
+
+type Course = Awaited<ReturnType<typeof getMyCourses>>[number];
+
+function CourseCard({ course }: { course: Course }) {
+  const total = course.lessons.length;
+  const watched = course.lessons.filter((l) => l.completed).length;
+  const upNext = course.lessons.find((l) => !l.completed) ?? course.lessons[0];
+  const phases = [...new Set(course.lessons.map((l) => l.phase))];
+
+  return (
+    <article className="h-full rounded-[2rem] bg-forest p-8 text-cream sm:p-10">
+      <p className="eyebrow mb-4 text-wood-light">Your course</p>
+      <h2 className="mb-2 font-serif text-3xl">{course.name}</h2>
+      {course.theme && <p className="mb-4 italic text-cream/80">{course.theme}</p>}
+      {course.description && <p className="mb-6 text-sm leading-relaxed text-cream/70">{course.description}</p>}
+
+      {total === 0 ? (
+        <p className="text-sm text-cream/50">Your lessons will appear here soon.</p>
+      ) : (
+        <>
+          <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+            <p className="text-sm text-cream/60">
+              {watched} of {total} lesson{total === 1 ? "" : "s"} watched
+            </p>
+            {upNext && (
+              <Link href={`/dashboard/lessons/${upNext.id}`} className="btn-primary">
+                {watched === 0 ? "Start the course" : watched === total ? "Watch again" : "Continue"}{" "}
+                <span aria-hidden="true">→</span>
+              </Link>
+            )}
+          </div>
+
+          <div className="space-y-8">
+            {phases.map((phase) => (
+              <section key={phase}>
+                <h3 className="eyebrow mb-3 text-wood-light">
+                  Phase {phase}
+                  {PHASES_CONTENT.phases[phase - 1]?.title && ` · ${PHASES_CONTENT.phases[phase - 1].title}`}
+                </h3>
+                <ol className="divide-y divide-cream/10 border-y border-cream/10">
+                  {course.lessons
+                    .filter((l) => l.phase === phase)
+                    .map((l) => (
+                      <li key={l.id}>
+                        <Link
+                          href={`/dashboard/lessons/${l.id}`}
+                          className="flex items-center gap-4 py-4 transition-colors hover:text-wood-light"
+                        >
+                          <span
+                            className={`flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full text-xs ${
+                              l.completed ? "bg-wood-light text-forest-dark" : "border border-cream/30"
+                            }`}
+                            aria-label={l.completed ? "Watched" : "Not watched yet"}
+                          >
+                            {l.completed ? "✓" : "▶"}
+                          </span>
+                          <span className="flex-1 font-serif text-lg">{l.title}</span>
+                          {formatDuration(l.duration_seconds) && (
+                            <span className="text-xs text-cream/50">{formatDuration(l.duration_seconds)}</span>
+                          )}
+                        </Link>
+                      </li>
+                    ))}
+                </ol>
+              </section>
+            ))}
+          </div>
+        </>
+      )}
+    </article>
   );
 }

@@ -76,10 +76,11 @@ export function LessonFields({ seasonId, lesson }: { seasonId: string; lesson?: 
       <Textarea label="Description" name="description" defaultValue={lesson?.description ?? ""} />
       <div className="grid gap-5 sm:grid-cols-3">
         <Input
-          label="Video ID"
+          label="Bunny Video ID"
           name="video_id"
           defaultValue={lesson?.video_id ?? ""}
-          hint="Filled in once video hosting is connected (next stage)."
+          placeholder="1a2b3c4d-…"
+          hint="From the video in Bunny Stream. Pasting its link also works."
         />
         <Input
           label="Length (minutes)"

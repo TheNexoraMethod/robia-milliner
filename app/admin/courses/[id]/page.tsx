@@ -72,7 +72,10 @@ export default async function SeasonPage({
                     <EditForm action={saveLesson} submitLabel="Save lesson">
                       <LessonFields seasonId={season.id} lesson={lesson} />
                     </EditForm>
-                    <div className="mt-4 border-t border-forest/10 pt-4">
+                    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-forest/10 pt-4">
+                      <Link href={`/dashboard/lessons/${lesson.id}`} target="_blank" className="text-sm text-wood hover:underline">
+                        Preview as a student ↗
+                      </Link>
                       <ActionForm
                         action={deleteLesson}
                         fields={{ id: lesson.id }}

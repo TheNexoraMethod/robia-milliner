@@ -1,5 +1,6 @@
 "use server";
 
+import { parseBunnyVideoId } from "@/lib/bunny";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
@@ -307,15 +308,20 @@ export async function saveLesson(_prev: FormState, fd: FormData): Promise<FormSt
   if (!Number.isInteger(position) || position < 0) return { error: "Order must be 0 or more.", values };
   if (minutes && !/^\d+$/.test(minutes)) return { error: "Duration should be whole minutes.", values };
 
-  const videoId = str(fd, "video_id");
+  const videoInput = str(fd, "video_id");
+  // Accept a Bunny Video ID or a pasted Bunny link that contains one.
+  const videoId = videoInput ? parseBunnyVideoId(videoInput) : null;
+  if (videoInput && !videoId) {
+    return { error: "That doesn’t look like a Bunny Video ID (it looks like 1a2b3c4d-…). Copy it from the video in Bunny Stream.", values };
+  }
   const row = {
     season_id: seasonId,
     title,
     description: str(fd, "description") || null,
     phase,
     position,
-    video_provider: videoId ? "mux" : null,
-    video_id: videoId || null,
+    video_provider: videoId ? "bunny" : null,
+    video_id: videoId,
     duration_seconds: minutes ? Number(minutes) * 60 : null,
     is_published: fd.get("is_published") === "on",
     available_from: dateOrNull(str(fd, "available_from")) ? `${str(fd, "available_from")}T00:00:00Z` : null,
