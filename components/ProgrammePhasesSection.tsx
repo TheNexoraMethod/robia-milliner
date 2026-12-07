@@ -19,7 +19,7 @@ export default function ProgrammePhasesSection({ modules }: { modules: CourseMod
       <div className="relative z-[2] mx-auto grid max-w-7xl gap-14 px-5 sm:px-8 lg:grid-cols-12 lg:gap-12">
         {/* Sticky intro */}
         <div className="lg:col-span-5">
-          <div className="lg:sticky lg:top-32">
+          <div>
             <Reveal>
               <p className="eyebrow mb-6 text-wood-light">{PHASES_CONTENT.eyebrow}</p>
               <h2 className="mb-6 font-serif text-5xl leading-[1.05] text-cream sm:text-6xl">
@@ -50,7 +50,7 @@ export default function ProgrammePhasesSection({ modules }: { modules: CourseMod
           </div>
         </div>
 
-        {/* Stacking cards */}
+        {/* Module cards */}
         <div className="space-y-6 lg:col-span-7 lg:space-y-10">
           {modules.length === 0 && (
             <p className="rounded-[2rem] bg-cream/5 p-10 text-center text-cream/70">{PHASES_CONTENT.comingSoon}</p>
@@ -61,8 +61,7 @@ export default function ProgrammePhasesSection({ modules }: { modules: CourseMod
             return (
               <article
                 key={m.id}
-                className={`relative overflow-hidden rounded-[2rem] p-8 shadow-[0_-20px_50px_-30px_rgba(0,0,0,0.6)] sm:p-12 lg:sticky lg:top-[var(--stick)] ${s.card}`}
-                style={{ "--stick": `${8 + i * 1.5}rem` } as React.CSSProperties}
+                className={`relative overflow-hidden rounded-[2rem] p-8 shadow-[0_-20px_50px_-30px_rgba(0,0,0,0.6)] sm:p-12 ${s.card}`}
               >
                 <div className="flex items-start justify-between gap-6">
                   <p className={`eyebrow ${s.accent}`}>
@@ -94,11 +93,9 @@ export default function ProgrammePhasesSection({ modules }: { modules: CourseMod
           {/* Optional extra: private sessions (not part of the course) */}
           {(() => {
             const a = PHASES_CONTENT.addon;
-            const i = modules.length;
             return (
               <article
-                className="relative overflow-hidden rounded-[2rem] border-2 border-dashed border-cream/25 bg-wood p-8 text-cream shadow-[0_-20px_50px_-30px_rgba(0,0,0,0.6)] sm:p-12 lg:sticky lg:top-[var(--stick)]"
-                style={{ "--stick": `${8 + i * 1.5}rem` } as React.CSSProperties}
+                className="relative overflow-hidden rounded-[2rem] border-2 border-dashed border-cream/25 bg-wood p-8 text-cream shadow-[0_-20px_50px_-30px_rgba(0,0,0,0.6)] sm:p-12"
               >
                 <div className="flex items-start justify-between gap-6">
                   <p className="eyebrow text-cream/70">{a.label}</p>
