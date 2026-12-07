@@ -36,6 +36,7 @@ export async function POST(request: NextRequest) {
         const session = event.data.object as Stripe.Checkout.Session;
         if (session.payment_status !== "paid") break;
         if (session.metadata?.type === "sessions") await grantSessionCredits(session);
+        else if (session.metadata?.type === "bundle") await grantBundle(session);
         else if (session.metadata?.season_id) await grantCourseAccess(session);
         break;
       }
@@ -117,6 +118,80 @@ async function grantCourseAccess(session: Stripe.Checkout.Session) {
   await notifyAdmin(`New student: ${fullName ?? email}`, [
     `${fullName ?? "Someone"} (${email}) just bought ${course?.name ?? "the course"}.`,
     `Paid: ${money(session.amount_total, session.currency)}`,
+  ]);
+
+  revalidatePath("/admin", "layout");
+}
+
+// ─── Bundle: all open modules + a 20-minute consultation ────────────────────
+
+async function grantBundle(session: Stripe.Checkout.Session) {
+  const db = createAdminClient();
+
+  // The consultation credit is recorded last, so its presence means "all done".
+  const { data: done } = await db
+    .from("session_purchases")
+    .select("id")
+    .eq("stripe_checkout_session_id", session.id)
+    .maybeSingle();
+  if (done) return;
+
+  const { email, fullName } = buyerDetails(session);
+  const { userId } = await findOrCreateUser(db, email, fullName);
+
+  const [{ data: modules, error: modulesError }, { data: owned }] = await Promise.all([
+    db.from("seasons").select("id, name").eq("status", "open").order("position"),
+    db.from("enrollments").select("season_id").eq("user_id", userId).eq("status", "paid"),
+  ]);
+  if (modulesError) throw modulesError;
+  const ownedIds = new Set((owned ?? []).map((r) => r.season_id as string));
+  const toGrant = (modules ?? []).filter((m) => !ownedIds.has(m.id));
+
+  // Split the payment across the modules for the admin's records.
+  const total = session.amount_total ?? 0;
+  const share = toGrant.length ? Math.floor(total / toGrant.length) : 0;
+  const now = new Date().toISOString();
+
+  if (toGrant.length) {
+    const { error } = await db.from("enrollments").upsert(
+      toGrant.map((m, i) => ({
+        user_id: userId,
+        season_id: m.id,
+        status: "paid",
+        source: "stripe",
+        amount_pence: i === 0 ? total - share * (toGrant.length - 1) : share,
+        currency: session.currency,
+        stripe_checkout_session_id: session.id,
+        stripe_payment_intent_id: idOf(session.payment_intent),
+        stripe_customer_id: idOf(session.customer),
+        paid_at: now,
+        admin_note: "Bought as part of the all-four bundle.",
+      })),
+      { onConflict: "user_id,season_id" }
+    );
+    if (error) throw error;
+  }
+
+  const { error: creditError } = await db.from("session_purchases").insert({
+    user_id: userId,
+    package: "course_bundle",
+    credit_kind: "bundle_consultation",
+    credits_total: 1,
+    source: "stripe",
+    amount_cents: 0, // included in the bundle price (recorded on the modules)
+    currency: session.currency,
+    stripe_checkout_session_id: session.id,
+    stripe_payment_intent_id: idOf(session.payment_intent),
+  });
+  if (creditError && creditError.code !== "23505") throw creditError;
+
+  const mailError = await emailLoginLink(email);
+  if (mailError) console.warn(`[stripe webhook] login email failed: ${mailError.message}`);
+
+  await notifyAdmin(`New student (all four): ${fullName ?? email}`, [
+    `${fullName ?? "Someone"} (${email}) just bought the all-four bundle.`,
+    `Paid: ${money(session.amount_total, session.currency)}`,
+    "They also have a 20-minute consultation to book from your availability.",
   ]);
 
   revalidatePath("/admin", "layout");

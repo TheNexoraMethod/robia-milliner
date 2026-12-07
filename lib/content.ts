@@ -35,22 +35,25 @@ export const NAV_CONTENT = {
   mobileApplyButton: "Join the course",
 } as const;
 
-// ─── Course constants ─────────────────────────────────────────────────────────
-// The real checkout price comes from the course record in the admin area.
-// Keep priceLabel here in sync with it.
-export const PROGRAMME_CONFIG = {
-  price: 200,
-  currency: "£",
-  priceLabel: "", // e.g. "£200". Leave empty to show "Price coming soon".
-  pricePeriod: "one-off payment",
+// ─── Course: four modules + a bundle ─────────────────────────────────────────
+// Each module's name, description and price are set in the admin area
+// (Admin → Modules & lessons): the homepage and checkout read them from there.
+// The bundle price below IS what Stripe charges for "all four" (in pence).
+export const COURSE_BUNDLE = {
   courseName: "The Space In-Between",
+  name: "All four modules",
+  pricePence: 10000,
+  priceLabel: "£100",
+  currency: "gbp",
+  // Included with the bundle only (separate from the 30-minute standalone consultation).
+  consultationMinutes: 20,
 } as const;
 
 // ─── Private 1:1 sessions ─────────────────────────────────────────────────────
-// Prices here ARE what Stripe charges (in cents). Change them here to update
+// Prices here ARE what Stripe charges (in pence). Change them here to update
 // both the website and checkout.
 export const PRIVATE_SESSIONS = {
-  currency: "usd",
+  currency: "gbp",
   // Robia's time zone: the times she enters in the admin area are in this zone.
   // Students see every time converted to their own time zone automatically.
   timezone: "Europe/London",
@@ -59,7 +62,7 @@ export const PRIVATE_SESSIONS = {
       id: "consultation",
       name: "Consultation",
       priceCents: 700,
-      priceLabel: "$7",
+      priceLabel: "£7",
       unit: "30 minutes",
       creditKind: "consultation",
       credits: 1,
@@ -71,7 +74,7 @@ export const PRIVATE_SESSIONS = {
       id: "single",
       name: "1:1 Session",
       priceCents: 2000,
-      priceLabel: "$20",
+      priceLabel: "£20",
       unit: "1 hour",
       creditKind: "session",
       credits: 1,
@@ -83,13 +86,13 @@ export const PRIVATE_SESSIONS = {
       id: "bundle_4",
       name: "4-Session Bundle",
       priceCents: 6500,
-      priceLabel: "$65",
+      priceLabel: "£65",
       unit: "4 × 1 hour",
       creditKind: "session",
       credits: 4,
       description:
         "Four one-hour sessions paid upfront — book them whenever suits you. Ideal for steady, guided progress.",
-      badge: "Save $15",
+      badge: "Save £15",
     },
   ],
 } as const;
@@ -157,33 +160,21 @@ export const PHASES_CONTENT = {
     "Let the guided improv move you, or get deeper into picking up choreography and finding the space in between you & the movement. The space in between Contemporary & Hip Hop. Deeper than dance.",
     "Unlock seeing and feeling yourself through movement, and finding more inner-standing within the soul.",
   ],
-  phases: [
-    {
-      number: "01",
-      label: "Phase 1",
-      title: "Guided Improvisation",
-      description: "Let the guided improv move you. Drop in, listen and let your body lead.",
-      bullets: [] as string[],
-    },
-    {
-      number: "02",
-      label: "Phase 2",
-      title: "Contemporary & Hip Hop",
-      description:
-        "Get deeper into picking up choreography, finding the space in between Contemporary & Hip Hop.",
-      bullets: [] as string[],
-    },
-  ],
-  // Third card: the optional extra (not included in the course price).
+  // The module cards come from the admin area (name, description, price).
+  moduleLabel: "Module",
+  buyButton: "Unlock this module",
+  ownedLabel: "You have this module",
+  comingSoon: "Modules are coming soon. Check back shortly.",
+  // Last card: the optional extra (not included in any module).
   addon: {
     label: "Optional extra",
     title: "Private 1:1 Sessions",
     description:
-      "Want personal feedback? Book a live online session with Robia — separate from the course, whenever you’re ready.",
+      "Want personal guidance? Book a live online session with Robia, separate from the course, whenever you’re ready.",
     bullets: [
-      "Consultation from $7",
-      "1-hour session $20",
-      "4 sessions for $65",
+      "Consultation (30 min) £7",
+      "1-hour session £20",
+      "4 sessions for £65",
       "Pick a time that suits you",
     ],
     cta: "See private sessions",
@@ -198,20 +189,21 @@ export const HOW_IT_WORKS_CONTENT = {
   steps: [
     {
       number: "1",
-      title: "Join the course",
-      description: "Pay securely online. No forms, no waiting.",
+      title: "Choose your modules",
+      description:
+        "Unlock one module, a few, or all four with a 20-minute 1:1 consultation included. Pay securely online, no waiting.",
     },
     {
       number: "2",
-      title: "Let the improv move you",
+      title: "Let the movement move you",
       description:
-        "A login link lands in your inbox, no password needed. Your guided improv video is waiting.",
+        "A login link lands in your inbox, no password needed. Your videos are waiting in your private student area.",
     },
     {
       number: "3",
-      title: "Get deeper into choreo",
+      title: "Move at your own pace",
       description:
-        "Pick up choreography and find the space in between Contemporary & Hip Hop. Pause anytime.",
+        "From guided improv to choreography, pause anytime and come back to it whenever you like.",
     },
     {
       number: "4",
@@ -230,24 +222,25 @@ export const HOW_IT_WORKS_CONTENT = {
 export const PRICING_CONTENT = {
   eyebrow: "Join the course",
   heading: "Pricing & Access",
-  subheading: "One payment. Instant access.",
+  subheading: "All four modules. One payment.",
   intro:
-    "Your videos unlock in your private student area the moment payment is confirmed.",
+    "Your videos unlock in your private student area the moment payment goes through.",
   highlights: ["Secure card payment", "Instant private access", "Learn at your own pace"],
   card: {
     eyebrow: "", // small line above the card title (leave empty to hide)
-    tag: "Online course",
-    title: "The Space In-Between",
-    // Change the price in PROGRAMME_CONFIG above; it is copied here automatically.
-    price: PROGRAMME_CONFIG.priceLabel,
+    tag: "Best value",
+    title: "The Space In-Between — all four modules",
+    // The price comes from COURSE_BUNDLE above.
+    price: COURSE_BUNDLE.priceLabel,
     period: "one-off payment",
-    includes: [
-      "Guided improv video",
-      "Contemporary & Hip Hop choreography video",
+    // The four module names are listed automatically, then these extras.
+    extras: [
+      `A ${COURSE_BUNDLE.consultationMinutes}-minute 1:1 consultation with Robia`,
       "Your own private student area",
     ],
-    note: "Private 1:1 sessions are not included — they can be booked separately.",
-    cta: "Pay & join the course",
+    note: "Bundle price applies when all four are bought together. Prefer one at a time? Each module can be unlocked on its own.",
+    cta: "Unlock all four",
+    singlesHeading: "Or unlock one module at a time",
   },
 } as const;
 
@@ -271,7 +264,12 @@ export const FAQ_CONTENT = {
     {
       question: "What does the course include?",
       answer:
-        "The course gives you access to both pre-recorded videos — Guided Improvisation and Contemporary & Hip Hop choreography — in your own private student area. There are no hidden fees. Private 1:1 sessions are optional and booked separately.",
+        "Four modules: Guided Improv (£40), Hip Hop Freestyle Tools (£40), Beginner / Intermediate Choreography (£30) and Advanced Choreography (£30). Unlock them one at a time, or get all four for £100 with a 20-minute 1:1 consultation with Robia included. Your videos live in your own private student area.",
+    },
+    {
+      question: "Can I buy one module first and the rest later?",
+      answer:
+        "Yes, every module can be unlocked on its own. The £100 bundle price only applies when all four are bought together, so if you’d like the full course, the bundle is the best deal.",
     },
     {
       question: "How long do I have access to the videos?",
@@ -299,7 +297,7 @@ export const FAQ_CONTENT = {
     {
       question: "How do private 1:1 sessions work?",
       answer:
-        "Choose a consultation ($7), a single 1-hour session ($20) or a bundle of four ($65). After paying, you'll get a login link by email — then pick a time from Robia's available slots. Sessions take place online.",
+        "Choose a 30-minute consultation (£7), a single 1-hour session (£20) or a bundle of four (£65). After paying, you'll get a login link by email — then pick a time from Robia's available slots. Sessions take place online.",
     },
     {
       question: "Can I reschedule a private session?",

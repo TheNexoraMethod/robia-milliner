@@ -15,7 +15,7 @@ import EditForm from "@/components/admin/EditForm";
 import ActionForm from "@/components/admin/ActionForm";
 import LocalTime from "@/components/ui/LocalTime";
 
-const KIND = { consultation: "Consultation", session: "1-hour session" } as const;
+import { SESSION_KINDS, isSessionKind } from "@/lib/session-kinds";
 
 export default async function AdminSessionsPage() {
   await requireAdmin();
@@ -53,7 +53,7 @@ export default async function AdminSessionsPage() {
                       <LocalTime iso={b.slot!.starts_at} showZone />
                     </p>
                     <p className="text-sm text-stone">
-                      {KIND[b.kind]} ·{" "}
+                      {SESSION_KINDS[b.kind].long} ·{" "}
                       <Link href={`/admin/clients/${b.profile?.id}`} className="text-wood hover:underline">
                         {b.profile?.full_name || b.profile?.email}
                       </Link>{" "}
@@ -151,7 +151,7 @@ export default async function AdminSessionsPage() {
                       </p>
                       {active && (
                         <p className="text-xs text-stone">
-                          {active.kind === "session" ? "1-hour session" : "Consultation"} with{" "}
+                          {isSessionKind(active.kind) ? SESSION_KINDS[active.kind].label : "Session"} with{" "}
                           {active.profile?.full_name || active.profile?.email}
                         </p>
                       )}
@@ -194,12 +194,12 @@ export default async function AdminSessionsPage() {
                       </Link>
                     </td>
                     <td className="py-3 text-forest">
-                      {PRIVATE_SESSIONS.packages.find((x) => x.id === p.package)?.name ?? p.package}
+                      {p.package === "course_bundle" ? "Course consultation (with all-four bundle)" : PRIVATE_SESSIONS.packages.find((x) => x.id === p.package)?.name ?? p.package}
                       {p.status === "refunded" && <span className="ml-2"><Badge status="refunded" /></span>}
                     </td>
                     <td className="py-3 text-stone">{creditsUsed(p)} / {p.credits_total}</td>
                     <td className="py-3 text-stone">
-                      {p.source === "complimentary" ? "Free" : formatPence(p.amount_cents, p.currency ?? "usd")}
+                      {p.source === "complimentary" ? "Free" : formatPence(p.amount_cents, p.currency ?? "gbp")}
                     </td>
                     <td className="py-3 text-stone">{formatDate(p.created_at)}</td>
                   </tr>

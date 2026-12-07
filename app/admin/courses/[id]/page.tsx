@@ -27,10 +27,10 @@ export default async function SeasonPage({
   return (
     <div className="space-y-8">
       <Link href="/admin/courses" className="text-sm text-wood underline-offset-4 hover:underline">
-        ← All seasons
+        ← All modules
       </Link>
 
-      <PageHeader eyebrow="Course" title={season.name}>
+      <PageHeader eyebrow="Module" title={season.name}>
         <div className="flex items-center gap-3">
           <Badge status={season.status} />
           <Link href={`/admin/clients?season=${season.id}`} className="btn-ghost-dark !px-5 !py-3">
@@ -41,7 +41,7 @@ export default async function SeasonPage({
 
       {created && (
         <p role="status" className="rounded-2xl bg-forest/10 px-5 py-4 text-sm text-forest">
-          Course created. Add its lessons below, then set the status to “Open” when you’re ready.
+          Module created. Add its videos below, then set the status to “Open” when you’re ready.
         </p>
       )}
 
@@ -57,7 +57,7 @@ export default async function SeasonPage({
                   <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-5">
                     <div>
                       <p className="text-xs uppercase tracking-[0.18em] text-wood">
-                        Phase {lesson.phase}
+                        Video {lesson.position}
                         {lesson.available_from && ` · from ${formatDate(lesson.available_from)}`}
                       </p>
                       <p className="font-serif text-xl text-forest">{lesson.title}</p>
@@ -100,8 +100,8 @@ export default async function SeasonPage({
       </Card>
 
       {/* Settings */}
-      <Card title="Course settings">
-        <EditForm action={saveSeason} submitLabel="Save course">
+      <Card title="Module settings">
+        <EditForm action={saveSeason} submitLabel="Save module">
           <SeasonFields season={season} />
         </EditForm>
       </Card>

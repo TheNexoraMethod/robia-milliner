@@ -28,6 +28,7 @@ export default async function CheckoutSuccessPage({
   const session = await getPaidSession(session_id);
   const email = session?.customer_details?.email;
   const isSessions = session?.metadata?.type === "sessions";
+  const isBundle = session?.metadata?.type === "bundle";
 
   if (!session) {
     return (
@@ -56,7 +57,9 @@ export default async function CheckoutSuccessPage({
         intro={
           isSessions
             ? "Thank you — your private session is paid for and your receipt is on its way."
-            : "Thank you — your place on the course is confirmed and your receipt is on its way."
+            : isBundle
+              ? "Thank you — all four modules are unlocked, plus your 20-minute consultation with Robia to book. Your receipt is on its way."
+              : "Thank you — your module is unlocked and your receipt is on its way."
         }
       />
       <div className="space-y-6 rounded-3xl bg-cream-dark p-7">

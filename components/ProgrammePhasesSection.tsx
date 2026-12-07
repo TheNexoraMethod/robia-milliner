@@ -1,14 +1,19 @@
 import { PHASES_CONTENT } from "@/lib/content";
+import { formatPrice, type CourseModule } from "@/lib/modules";
+import { startCheckout } from "@/app/(auth)/checkout/actions";
+import { SubmitButton } from "@/components/auth/FormParts";
 import Reveal from "@/components/ui/Reveal";
 import AccentHeading from "@/components/ui/AccentHeading";
 
 const CARD_STYLES = [
-  { card: "bg-cream text-forest", muted: "text-stone", accent: "text-wood", rule: "border-forest/15" },
-  { card: "bg-cream-dark text-forest", muted: "text-stone", accent: "text-wood", rule: "border-forest/15" },
-  { card: "bg-wood text-cream", muted: "text-cream/75", accent: "text-cream/60", rule: "border-cream/20" },
+  { card: "bg-cream text-forest", muted: "text-stone", accent: "text-wood" },
+  { card: "bg-cream-dark text-forest", muted: "text-stone", accent: "text-wood" },
 ];
 
-export default function ProgrammePhasesSection() {
+const pad = (n: number) => String(n).padStart(2, "0");
+
+/** "Inside the Course": Robia's description + one card per module (from the admin area). */
+export default function ProgrammePhasesSection({ modules }: { modules: CourseModule[] }) {
   return (
     <section id="programme" className="grain relative bg-forest-dark py-24 lg:py-36">
       <div className="relative z-[2] mx-auto grid max-w-7xl gap-14 px-5 sm:px-8 lg:grid-cols-12 lg:gap-12">
@@ -29,53 +34,59 @@ export default function ProgrammePhasesSection() {
               </div>
             </Reveal>
 
-            {/* Phase index — desktop only */}
-            <ol className="mt-12 hidden space-y-3 lg:block">
-              {PHASES_CONTENT.phases.map((p) => (
-                <li key={p.number} className="flex items-center gap-4 text-sm text-cream/50">
-                  <span className="font-serif text-wood-light">{p.number}</span>
-                  <span className="h-px w-8 bg-cream/20" aria-hidden="true" />
-                  {p.title}
-                </li>
-              ))}
-            </ol>
+            {/* Module index — desktop only */}
+            {modules.length > 0 && (
+              <ol className="mt-12 hidden space-y-3 lg:block">
+                {modules.map((m, i) => (
+                  <li key={m.id} className="flex items-center gap-4 text-sm text-cream/50">
+                    <span className="font-serif text-wood-light">{pad(i + 1)}</span>
+                    <span className="h-px w-8 bg-cream/20" aria-hidden="true" />
+                    {m.name}
+                    <span className="text-cream/30">· {formatPrice(m.price_pence, m.currency)}</span>
+                  </li>
+                ))}
+              </ol>
+            )}
           </div>
         </div>
 
         {/* Stacking cards */}
         <div className="space-y-6 lg:col-span-7 lg:space-y-10">
-          {PHASES_CONTENT.phases.map((phase, i) => {
+          {modules.length === 0 && (
+            <p className="rounded-[2rem] bg-cream/5 p-10 text-center text-cream/70">{PHASES_CONTENT.comingSoon}</p>
+          )}
+
+          {modules.map((m, i) => {
             const s = CARD_STYLES[i % CARD_STYLES.length];
             return (
               <article
-                key={phase.number}
+                key={m.id}
                 className={`relative overflow-hidden rounded-[2rem] p-8 shadow-[0_-20px_50px_-30px_rgba(0,0,0,0.6)] sm:p-12 lg:sticky lg:top-[var(--stick)] ${s.card}`}
                 style={{ "--stick": `${8 + i * 1.5}rem` } as React.CSSProperties}
               >
                 <div className="flex items-start justify-between gap-6">
-                  <p className={`eyebrow ${s.accent}`}>{phase.label}</p>
+                  <p className={`eyebrow ${s.accent}`}>
+                    {PHASES_CONTENT.moduleLabel} {i + 1}
+                  </p>
                   <span className="font-serif text-7xl italic leading-none opacity-20 sm:text-8xl" aria-hidden="true">
-                    {phase.number}
+                    {pad(i + 1)}
                   </span>
                 </div>
 
-                <h3 className="mb-5 mt-4 max-w-md font-serif text-3xl leading-tight sm:text-4xl">
-                  {phase.title}
-                </h3>
-                {phase.description && (
-                  <p className={`mb-8 max-w-lg text-lg leading-relaxed ${s.muted}`}>{phase.description}</p>
+                <h3 className="mb-5 mt-4 max-w-md font-serif text-3xl leading-tight sm:text-4xl">{m.name}</h3>
+                {m.description && (
+                  <p className={`mb-8 max-w-lg whitespace-pre-line text-lg leading-relaxed ${s.muted}`}>{m.description}</p>
                 )}
 
-                {phase.bullets.length > 0 && (
-                <ul className={`grid gap-x-8 gap-y-3 border-t pt-6 sm:grid-cols-2 ${s.rule}`}>
-                  {phase.bullets.map((bullet) => (
-                    <li key={bullet} className={`flex items-start gap-3 text-sm ${s.muted}`}>
-                      <span className={`mt-[0.45rem] h-1.5 w-1.5 flex-shrink-0 rounded-full bg-current ${s.accent}`} aria-hidden="true" />
-                      {bullet}
-                    </li>
-                  ))}
-                </ul>
-                )}
+                <div className="flex flex-col gap-5 border-t border-forest/15 pt-6 sm:flex-row sm:items-center sm:justify-between">
+                  <p className="font-serif text-4xl">{formatPrice(m.price_pence, m.currency)}</p>
+                  <form action={startCheckout} className="sm:w-64">
+                    <input type="hidden" name="season_id" value={m.id} />
+                    <SubmitButton pendingText="Opening checkout…">
+                      {PHASES_CONTENT.buyButton} <span aria-hidden="true">→</span>
+                    </SubmitButton>
+                  </form>
+                </div>
               </article>
             );
           })}
@@ -83,7 +94,7 @@ export default function ProgrammePhasesSection() {
           {/* Optional extra: private sessions (not part of the course) */}
           {(() => {
             const a = PHASES_CONTENT.addon;
-            const i = PHASES_CONTENT.phases.length;
+            const i = modules.length;
             return (
               <article
                 className="relative overflow-hidden rounded-[2rem] border-2 border-dashed border-cream/25 bg-wood p-8 text-cream shadow-[0_-20px_50px_-30px_rgba(0,0,0,0.6)] sm:p-12 lg:sticky lg:top-[var(--stick)]"

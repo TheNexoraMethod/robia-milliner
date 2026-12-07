@@ -12,11 +12,11 @@ export default async function SeasonsPage() {
 
   return (
     <div className="space-y-10">
-      <PageHeader eyebrow="Course" title="Course & lessons" />
+      <PageHeader eyebrow="The Space In-Between" title="Modules & lessons" />
 
       <Card>
         {seasons.length === 0 ? (
-          <Empty>No course yet — create it below.</Empty>
+          <Empty>No modules yet — create one below.</Empty>
         ) : (
           <ul className="divide-y divide-forest/10">
             {seasons.map((s) => (
@@ -44,8 +44,8 @@ export default async function SeasonsPage() {
         )}
       </Card>
 
-      <Card title="Create a new course">
-        <EditForm action={saveSeason} submitLabel="Create course">
+      <Card title="Add a module">
+        <EditForm action={saveSeason} submitLabel="Create module">
           <SeasonFields />
         </EditForm>
       </Card>

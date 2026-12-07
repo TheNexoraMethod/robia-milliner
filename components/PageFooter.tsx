@@ -1,4 +1,4 @@
-import { FOOTER_CONTENT, PROGRAMME_CONFIG, SITE_CONFIG } from "@/lib/content";
+import { COURSE_BUNDLE, FOOTER_CONTENT, SITE_CONFIG } from "@/lib/content";
 import AccentHeading from "@/components/ui/AccentHeading";
 
 export default function PageFooter() {
@@ -14,7 +14,7 @@ export default function PageFooter() {
           </h2>
           <a href="/#pricing" className="btn-primary self-start lg:self-auto">
             {FOOTER_CONTENT.ctaButton}
-            {PROGRAMME_CONFIG.priceLabel && ` — ${PROGRAMME_CONFIG.priceLabel}`}
+            {` — all four ${COURSE_BUNDLE.priceLabel}`}
             <span aria-hidden="true">→</span>
           </a>
         </div>

@@ -1,9 +1,10 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
+import { NO_CREDITS, isSessionKind, totalCredits, type SessionKind } from "@/lib/session-kinds";
 
 export type MyBooking = {
   id: string;
-  kind: "consultation" | "session";
+  kind: SessionKind;
   status: "booked" | "completed" | "cancelled";
   meeting_link: string | null;
   slot: { starts_at: string; duration_minutes: number } | null;
@@ -21,9 +22,9 @@ export async function getMySessions() {
       .order("created_at", { ascending: false }),
   ]);
 
-  const remaining = { consultation: 0, session: 0 };
-  for (const row of (credits ?? []) as { credit_kind: keyof typeof remaining; remaining: number }[]) {
-    if (row.credit_kind in remaining) remaining[row.credit_kind] = Math.max(0, row.remaining);
+  const remaining = { ...NO_CREDITS };
+  for (const row of (credits ?? []) as { credit_kind: string; remaining: number }[]) {
+    if (isSessionKind(row.credit_kind)) remaining[row.credit_kind] = Math.max(0, row.remaining);
   }
 
   const all = ((bookings ?? []) as unknown as MyBooking[]).filter((b) => b.slot);
@@ -33,5 +34,5 @@ export async function getMySessions() {
     .sort((a, b) => a.slot!.starts_at.localeCompare(b.slot!.starts_at));
   const past = all.filter((b) => !upcoming.includes(b));
 
-  return { credits: remaining, upcoming, past, hasAny: remaining.consultation + remaining.session + all.length > 0 };
+  return { credits: remaining, upcoming, past, hasAny: totalCredits(remaining) + all.length > 0 };
 }

@@ -247,12 +247,14 @@ export async function saveSeason(_prev: FormState, fd: FormData): Promise<FormSt
   const capacityRaw = str(fd, "capacity");
   const capacity = capacityRaw ? Number.parseInt(capacityRaw, 10) : null;
   const status = oneOf(str(fd, "status"), SEASON_STATUSES);
+  const position = Number.parseInt(str(fd, "position") || "0", 10);
   const values = Object.fromEntries(
-    ["name", "slug", "theme", "description", "price", "capacity", "starts_on", "ends_on", "access_ends_on"].map((k) => [k, str(fd, k)])
+    ["name", "slug", "theme", "description", "price", "capacity", "position", "starts_on", "ends_on", "access_ends_on"].map((k) => [k, str(fd, k)])
   );
 
-  if (name.length < 2) return { error: "Give the course a name.", values };
-  if (price === null || Number.isNaN(price)) return { error: "Enter a price, e.g. 200.", values };
+  if (name.length < 2) return { error: "Give the module a name.", values };
+  if (price === null || Number.isNaN(price)) return { error: "Enter a price, e.g. 40.", values };
+  if (!Number.isInteger(position) || position < 0) return { error: "Order must be 0 or more.", values };
   if (capacity !== null && (!Number.isInteger(capacity) || capacity < 1)) return { error: "Student limit must be a whole number, or empty for unlimited.", values };
   if (!status) return { error: "Choose a status.", values };
 
@@ -263,6 +265,7 @@ export async function saveSeason(_prev: FormState, fd: FormData): Promise<FormSt
     description: str(fd, "description") || null,
     price_pence: price,
     capacity,
+    position,
     status,
     access_ends_at: dateOrNull(str(fd, "access_ends_on"), true),
   };
@@ -275,14 +278,14 @@ export async function saveSeason(_prev: FormState, fd: FormData): Promise<FormSt
   if (result.error) {
     const msg =
       result.error.code === "23505"
-        ? "Another course already uses that web address (slug). Change the name or slug."
+        ? "Another module already uses that web address (slug). Change the name or slug."
         : result.error.message;
     return { error: msg, values };
   }
 
   refreshAll();
   if (!id) redirect(`/admin/courses/${result.data.id}?created=1`);
-  return { success: "Course saved." };
+  return { success: "Module saved." };
 }
 
 // ════════════════════════════════════════════════════════════════════════════

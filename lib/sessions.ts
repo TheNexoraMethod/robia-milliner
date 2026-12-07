@@ -3,13 +3,6 @@ import { PRIVATE_SESSIONS } from "@/lib/content";
 
 export type OpenSlot = { id: string; starts_at: string; duration_minutes: number };
 
-export const CREDIT_LABELS: Record<string, { one: string; many: string }> = {
-  consultation: { one: "consultation", many: "consultations" },
-  session: { one: "1-hour session", many: "1-hour sessions" },
-};
-
-export const KIND_MINUTES: Record<string, number> = { consultation: 30, session: 60 };
-
 export function getPackage(id: string | null | undefined) {
   return PRIVATE_SESSIONS.packages.find((p) => p.id === id) ?? null;
 }

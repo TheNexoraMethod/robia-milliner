@@ -47,13 +47,14 @@ export async function getMyCourses(): Promise<StudentCourse[]> {
   const supabase = await createClient();
   const { data: enrollments } = await supabase
     .from("enrollments")
-    .select("season:seasons(id, name, theme, description)")
+    .select("season:seasons(id, name, theme, description, position)")
     .eq("status", "paid")
     .order("paid_at", { ascending: false });
 
   const courses = (enrollments ?? [])
-    .map((e) => e.season as unknown as Omit<StudentCourse, "lessons"> | null)
-    .filter((s): s is Omit<StudentCourse, "lessons"> => Boolean(s));
+    .map((e) => e.season as unknown as (Omit<StudentCourse, "lessons"> & { position: number }) | null)
+    .filter((s): s is Omit<StudentCourse, "lessons"> & { position: number } => Boolean(s))
+    .sort((a, b) => a.position - b.position);
   if (courses.length === 0) return [];
 
   const { data: lessons } = await supabase

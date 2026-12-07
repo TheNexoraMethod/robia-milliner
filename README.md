@@ -20,9 +20,8 @@ All copy, pricing and programme details live in [`lib/content.ts`](lib/content.t
 | What | Where in `lib/content.ts` |
 |---|---|
 | Photos (hero / about) | `IMAGES.hero`, `IMAGES.about` (put files in `public/images/`) |
-| Current season name | `PROGRAMME_CONFIG.currentSeasonName` |
-| Dancer cap per season | `PROGRAMME_CONFIG.seasonalCap` |
-| Season price | `PROGRAMME_CONFIG.price` / `priceLabel`, `PRICING_CONTENT.card.price` |
+| Bundle price (all four modules) | `COURSE_BUNDLE.pricePence` / `priceLabel` |
+| Module names, descriptions, prices | Admin → Modules & lessons (stored in the database) |
 | Contact email / Instagram | `SITE_CONFIG` |
 | Hero headline (one entry per line, `italic: true` for the accent line) | `HERO_CONTENT.headlineLines` |
 | About bio, pull-quote, stats | `ABOUT_CONTENT` |
@@ -92,7 +91,7 @@ Full refunds made in Stripe automatically remove the client's access.
 
 ## Private 1:1 sessions & booking
 
-- Packages and prices (USD) live in `PRIVATE_SESSIONS` in `lib/content.ts`, and that's what Stripe charges. Robia's time zone is set there too (`Europe/London`).
+- Packages and prices (GBP) live in `PRIVATE_SESSIONS` in `lib/content.ts`, and that's what Stripe charges. Robia's time zone is set there too (`Europe/London`).
 - Anyone can buy (homepage section and `/private-sessions`). Payment creates their account and emails a login link.
 - Clients book at `/dashboard/sessions`: they pick from Robia's open times, shown in their own time zone. Bookings need 12h notice; clients can cancel online up to 24h before (the credit is returned).
 - Robia manages everything at `/admin/sessions`: add free times (several per day, repeat weekly), add meeting links, mark sessions done, cancel bookings, and give sessions for cash or free.
@@ -108,3 +107,8 @@ Note: in the database, the course is stored in the `seasons` table (a leftover n
 4. Admin → **Course & lessons** → add a lesson per video, paste its **Video ID**, tick **Published**.
 
 How it is protected: the player link for a video is signed on the server only after checking the student has a paid place (database rules plus an extra check), and it expires after 6 hours. Without a valid signature, Bunny refuses to play the video. No host can prevent screen recording.
+
+## Modules & bundle
+- The course is four modules. Each module is a row in the `seasons` table, managed at Admin → **Modules & lessons** (name, description, price, order, status). Buying a module unlocks only that module.
+- The bundle ("all four") price is `COURSE_BUNDLE` in `lib/content.ts`. Buying it unlocks every **open** module and adds one 20-minute course consultation credit (`bundle_consultation`), separate from the 30-minute standalone consultation.
+- No upgrade discount: modules bought separately don't reduce the bundle price.

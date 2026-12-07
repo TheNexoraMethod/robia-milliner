@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import { formatDuration, getLessonForStudent } from "@/lib/course";
 import { signedEmbedUrl } from "@/lib/bunny";
-import { PHASES_CONTENT } from "@/lib/content";
 import { setLessonCompleted } from "../actions";
 
 export const dynamic = "force-dynamic";
@@ -27,7 +26,6 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
   const { lesson, courseName, previous, next, isPublished } = data;
   // The signed link is created only here, after the access checks above.
   const embedUrl = lesson.video_id ? signedEmbedUrl(lesson.video_id) : null;
-  const phaseTitle = PHASES_CONTENT.phases[lesson.phase - 1]?.title;
   const duration = formatDuration(lesson.duration_seconds);
 
   return (
@@ -44,8 +42,7 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
 
       <header>
         <p className="eyebrow mb-4 text-wood">
-          Phase {lesson.phase}
-          {phaseTitle && ` · ${phaseTitle}`}
+          {courseName}
           {duration && ` · ${duration}`}
         </p>
         <h1 className="font-serif text-4xl leading-tight text-forest sm:text-5xl">{lesson.title}</h1>
@@ -101,8 +98,8 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
           className="flex items-center justify-between gap-4 rounded-2xl bg-forest px-6 py-5 text-cream transition-colors hover:bg-forest-light"
         >
           <span>
-            <span className="block font-serif text-xl">That’s the last lesson ✦</span>
-            <span className="text-sm text-cream/70">How did the course feel? Share your feedback with Robia.</span>
+            <span className="block font-serif text-xl">That’s the last video in this module ✦</span>
+            <span className="text-sm text-cream/70">How did it feel? Share your feedback with Robia.</span>
           </span>
           <span aria-hidden="true">→</span>
         </Link>

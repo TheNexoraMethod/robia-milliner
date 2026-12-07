@@ -8,10 +8,11 @@ import { getPackage, zonedTimeToUtc } from "@/lib/sessions";
 import { emailBookingCancelled, emailMeetingLink } from "@/lib/email";
 import { PRIVATE_SESSIONS } from "@/lib/content";
 import type { FormState } from "@/app/(auth)/actions";
+import { SESSION_KINDS, isSessionKind } from "@/lib/session-kinds";
 
 const UUID_RE = /^[0-9a-f-]{36}$/i;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const KIND_LABEL: Record<string, string> = { consultation: "consultation", session: "1:1 session" };
+const kindName = (k: string) => (isSessionKind(k) ? SESSION_KINDS[k].one : "1:1 session");
 
 function str(fd: FormData, name: string) {
   const v = fd.get(name);
@@ -126,7 +127,7 @@ export async function adminCancelBooking(_prev: FormState, fd: FormData): Promis
   if (error) return { error: error.message };
 
   if (booking?.email && booking.startsAt) {
-    await emailBookingCancelled(booking.email, KIND_LABEL[booking.kind], booking.startsAt, true);
+    await emailBookingCancelled(booking.email, kindName(booking.kind), booking.startsAt, true);
   }
   refresh();
   return { success: "Cancelled — the client’s session was returned to their account." };
@@ -160,7 +161,7 @@ export async function saveMeetingLink(_prev: FormState, fd: FormData): Promise<F
   if (link && fd.get("notify") === "on") {
     const b = await bookingWithPerson(id);
     if (b?.email && b.startsAt) {
-      await emailMeetingLink(b.email, KIND_LABEL[b.kind], b.startsAt, link);
+      await emailMeetingLink(b.email, kindName(b.kind), b.startsAt, link);
       note = process.env.RESEND_API_KEY ? " Emailed to the client." : " (Email not set up — the client can see it in their student area.)";
     }
   }

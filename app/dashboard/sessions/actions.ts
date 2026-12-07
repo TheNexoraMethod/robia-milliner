@@ -1,5 +1,6 @@
 "use server";
 
+import { SESSION_KINDS, isSessionKind } from "@/lib/session-kinds";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { requireUser } from "@/lib/auth";
@@ -8,7 +9,7 @@ import { emailBookingCancelled, emailBookingConfirmed, formatInRobiaZone, notify
 import type { FormState } from "@/app/(auth)/actions";
 
 const UUID_RE = /^[0-9a-f-]{36}$/i;
-const KIND_LABEL: Record<string, string> = { consultation: "consultation", session: "1:1 session" };
+const kindName = (k: string) => (isSessionKind(k) ? SESSION_KINDS[k].one : "1:1 session");
 
 const BOOK_ERRORS: Record<string, string> = {
   slot_taken: "Sorry — someone just booked that time. Please choose another.",
@@ -34,7 +35,7 @@ export async function bookSession(_prev: FormState, fd: FormData): Promise<FormS
   const slotId = String(fd.get("slot_id") ?? "");
   const kind = String(fd.get("kind") ?? "");
   const note = String(fd.get("note") ?? "").slice(0, 500);
-  if (!UUID_RE.test(slotId) || !["consultation", "session"].includes(kind)) {
+  if (!UUID_RE.test(slotId) || !isSessionKind(kind)) {
     return { error: "Please choose a time and session type." };
   }
 
@@ -47,9 +48,9 @@ export async function bookSession(_prev: FormState, fd: FormData): Promise<FormS
   const startsAt = await slotTime(slotId);
   if (startsAt) {
     await Promise.all([
-      emailBookingConfirmed(user.email!, KIND_LABEL[kind], startsAt),
+      emailBookingConfirmed(user.email!, kindName(kind), startsAt),
       notifyAdmin(`New booking: ${formatInRobiaZone(startsAt)}`, [
-        `${profile.fullName ?? user.email} (${user.email}) booked a ${KIND_LABEL[kind]}.`,
+        `${profile.fullName ?? user.email} (${user.email}) booked a ${kindName(kind)}.`,
         `When: ${formatInRobiaZone(startsAt)}`,
         note ? `Their note: ${note}` : "",
         "Add the meeting link in Admin → Private sessions.",
@@ -87,9 +88,9 @@ export async function cancelMyBooking(_prev: FormState, fd: FormData): Promise<F
   const startsAt = (booking?.slot as unknown as { starts_at: string } | null)?.starts_at;
   if (startsAt && booking) {
     await Promise.all([
-      emailBookingCancelled(user.email!, KIND_LABEL[booking.kind as string], startsAt, false),
+      emailBookingCancelled(user.email!, kindName(booking.kind as string), startsAt, false),
       notifyAdmin(`Booking cancelled: ${formatInRobiaZone(startsAt)}`, [
-        `${profile.fullName ?? user.email} cancelled their ${KIND_LABEL[booking.kind as string]}.`,
+        `${profile.fullName ?? user.email} cancelled their ${kindName(booking.kind as string)}.`,
         "That time is open again for others to book.",
       ]),
     ]);

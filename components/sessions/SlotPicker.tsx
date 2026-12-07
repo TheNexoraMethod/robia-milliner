@@ -4,13 +4,11 @@ import { useActionState, useEffect, useMemo, useState } from "react";
 import type { FormState } from "@/app/(auth)/actions";
 import { FormMessage, SubmitButton } from "@/components/auth/FormParts";
 import { ViewerTimeZone } from "@/components/ui/LocalTime";
+import { KIND_ORDER, SESSION_KINDS, type Credits } from "@/lib/session-kinds";
 
 type Slot = { id: string; starts_at: string; duration_minutes: number };
-type Credits = { consultation: number; session: number };
 type BookAction = (prev: FormState, fd: FormData) => Promise<FormState>;
 
-const KIND_MINUTES = { consultation: 30, session: 60 } as const;
-const KIND_LABEL = { consultation: "Consultation (30 min)", session: "1:1 Session (1 hour)" } as const;
 
 function useLocalGroups(slots: Slot[]) {
   const [groups, setGroups] = useState<{ day: string; slots: { slot: Slot; time: string }[] }[] | null>(null);
@@ -53,8 +51,8 @@ export default function SlotPicker({
 
   const usableKinds = useMemo(() => {
     if (!selected || !credits) return [];
-    return (Object.keys(KIND_MINUTES) as (keyof Credits)[]).filter(
-      (k) => credits[k] > 0 && selected.duration_minutes >= KIND_MINUTES[k]
+    return KIND_ORDER.filter(
+      (k) => credits[k] > 0 && selected.duration_minutes >= SESSION_KINDS[k].minutes
     );
   }, [selected, credits]);
 
@@ -122,7 +120,7 @@ export default function SlotPicker({
                           {usableKinds.map((k, i) => (
                             <label key={k} className="flex items-center gap-3 text-sm text-forest">
                               <input type="radio" name="kind" value={k} defaultChecked={i === 0} className="accent-forest" />
-                              {KIND_LABEL[k]} — {credits![k]} left
+                              {SESSION_KINDS[k].long} — {credits![k]} left
                             </label>
                           ))}
                         </div>

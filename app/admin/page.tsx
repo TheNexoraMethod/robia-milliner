@@ -30,7 +30,7 @@ export default async function AdminOverviewPage() {
 
       <dl className="grid gap-4 sm:grid-cols-3">
         {[
-          { label: "Students on the course", value: withAccess.length },
+          { label: "Students with a module", value: withAccess.length },
           { label: "Upcoming 1:1 bookings", value: upcoming.length },
           { label: "Client accounts", value: students.length },
         ].map((s) => (
@@ -66,12 +66,12 @@ export default async function AdminOverviewPage() {
         </Card>
 
         <Card
-          title="Course"
+          title="Modules"
           action={<Link href="/admin/courses" className="text-sm text-wood underline-offset-4 hover:underline">Manage</Link>}
         >
           {activeCourses.length === 0 ? (
             <Empty>
-              No course is on sale. <Link href="/admin/courses" className="text-wood underline">Open one</Link>.
+              No module is on sale. <Link href="/admin/courses" className="text-wood underline">Open one</Link>.
             </Empty>
           ) : (
             <ul className="space-y-5">

@@ -12,12 +12,14 @@ import AccentHeading from "@/components/ui/AccentHeading";
 
 export const metadata: Metadata = { title: "Private sessions — Robia Milliner" };
 
-const KIND_LABEL = { consultation: "Consultation", session: "1:1 Session" } as const;
+import { KIND_ORDER, SESSION_KINDS, totalCredits as sumCredits } from "@/lib/session-kinds";
 
 export default async function MySessionsPage() {
   await requireUser("/dashboard/sessions");
   const [{ credits, upcoming, past }, slots] = await Promise.all([getMySessions(), getOpenSlots()]);
-  const totalCredits = credits.consultation + credits.session;
+  const totalCredits = sumCredits(credits);
+  // Always show 1-hour sessions and consultations; the course consultation only if they have one.
+  const shownKinds = KIND_ORDER.filter((k) => k !== "bundle_consultation" || credits[k] > 0);
 
   return (
     <div className="space-y-12">
@@ -34,11 +36,11 @@ export default async function MySessionsPage() {
       </div>
 
       {/* Credits */}
-      <dl className="grid gap-4 sm:grid-cols-2">
-        {(["session", "consultation"] as const).map((k) => (
+      <dl className={`grid gap-4 ${shownKinds.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
+        {shownKinds.map((k) => (
           <div key={k} className="flex flex-col rounded-3xl bg-forest p-6 text-cream">
             <dt className="order-2 mt-2 text-xs uppercase tracking-[0.18em] text-cream/60">
-              {k === "session" ? "1-hour sessions left to book" : "Consultations left to book"}
+              {SESSION_KINDS[k].many} left to book
             </dt>
             <dd className="order-1 font-serif text-5xl">{credits[k]}</dd>
           </div>
@@ -57,7 +59,7 @@ export default async function MySessionsPage() {
               return (
                 <li key={b.id} className="flex flex-col gap-4 rounded-2xl border border-forest/15 bg-cream p-5 sm:flex-row sm:items-center sm:justify-between">
                   <div>
-                    <p className="text-xs uppercase tracking-[0.18em] text-wood">{KIND_LABEL[b.kind]}</p>
+                    <p className="text-xs uppercase tracking-[0.18em] text-wood">{SESSION_KINDS[b.kind].label}</p>
                     <p className="font-serif text-xl text-forest">
                       <LocalTime iso={b.slot!.starts_at} showZone />
                     </p>
@@ -112,7 +114,7 @@ export default async function MySessionsPage() {
           <ul className="divide-y divide-forest/10 text-sm text-stone">
             {past.map((b) => (
               <li key={b.id} className="flex justify-between py-3">
-                <span>{KIND_LABEL[b.kind]} · <LocalTime iso={b.slot!.starts_at} /></span>
+                <span>{SESSION_KINDS[b.kind].label} · <LocalTime iso={b.slot!.starts_at} /></span>
                 <span className="capitalize">{b.status === "booked" ? "done" : b.status}</span>
               </li>
             ))}

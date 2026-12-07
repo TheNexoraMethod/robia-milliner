@@ -20,6 +20,7 @@ export type Season = {
   starts_on: string | null;
   ends_on: string | null;
   access_ends_at: string | null;
+  position: number;
   created_at: string;
 };
 
@@ -66,7 +67,7 @@ export async function getSeasonsWithStats(): Promise<SeasonWithStats[]> {
   const { data, error } = await db
     .from("seasons")
     .select("*, enrollments(status), lessons(id)")
-    .order("created_at", { ascending: false });
+    .order("position").order("created_at");
   if (error) throw error;
 
   return (data ?? [])
@@ -152,7 +153,7 @@ type Person = { id: string; full_name: string | null; email: string } | null;
 
 export type AdminBooking = {
   id: string;
-  kind: "consultation" | "session";
+  kind: import("@/lib/session-kinds").SessionKind;
   status: "booked" | "completed" | "cancelled";
   meeting_link: string | null;
   student_note: string | null;

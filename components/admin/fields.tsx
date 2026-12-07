@@ -10,12 +10,12 @@ export function SeasonFields({ season }: { season?: Season }) {
     <>
       {season && <input type="hidden" name="id" value={season.id} />}
       <div className="grid gap-5 sm:grid-cols-2">
-        <Input label="Course name" name="name" required placeholder="The Space In-Between" defaultValue={season?.name} />
+        <Input label="Module name" name="name" required placeholder="Guided Improv" defaultValue={season?.name} />
         <Input label="Subtitle (optional)" name="theme" placeholder="Shown on the checkout page" defaultValue={season?.theme ?? ""} />
       </div>
-      <Textarea label="Description (optional)" name="description" defaultValue={season?.description ?? ""} hint="Shown to students on their dashboard." />
+      <Textarea label="Description (optional)" name="description" defaultValue={season?.description ?? ""} hint="Shown on the homepage module card and on students' dashboards." />
       <div className="grid gap-5 sm:grid-cols-3">
-        <Input label="Price (£)" name="price" inputMode="decimal" required placeholder="200" defaultValue={toPounds(season?.price_pence)} />
+        <Input label="Price (£)" name="price" inputMode="decimal" required placeholder="40" defaultValue={toPounds(season?.price_pence)} />
         <Input
           label="Student limit (optional)"
           name="capacity"
@@ -39,6 +39,14 @@ export function SeasonFields({ season }: { season?: Season }) {
       </div>
       <div className="grid gap-5 sm:grid-cols-3">
         <Input
+          label="Order on the homepage"
+          name="position"
+          type="number"
+          min={0}
+          defaultValue={season?.position ?? 0}
+          hint="1 shows first, then 2…"
+        />
+        <Input
           label="Video access ends (optional)"
           name="access_ends_on"
           type="date"
@@ -59,18 +67,9 @@ export function LessonFields({ seasonId, lesson }: { seasonId: string; lesson?: 
     <>
       <input type="hidden" name="season_id" value={seasonId} />
       {lesson && <input type="hidden" name="id" value={lesson.id} />}
-      <div className="grid gap-5 sm:grid-cols-[1fr_auto_auto]">
+      <div className="grid gap-5 sm:grid-cols-[1fr_auto]">
         <Input label="Title" name="title" required defaultValue={lesson?.title} placeholder="Guided Improvisation" />
-        <Select
-          label="Phase"
-          name="phase"
-          defaultValue={String(lesson?.phase ?? 1)}
-          options={[
-            { value: "1", label: "Phase 1" },
-            { value: "2", label: "Phase 2" },
-            { value: "3", label: "Phase 3" },
-          ]}
-        />
+        <input type="hidden" name="phase" value={String(lesson?.phase ?? 1)} />
         <Input label="Order" name="position" type="number" min={0} defaultValue={lesson?.position ?? 0} className="w-24" />
       </div>
       <Textarea label="Description" name="description" defaultValue={lesson?.description ?? ""} />
