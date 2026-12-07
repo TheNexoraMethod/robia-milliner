@@ -150,6 +150,19 @@ function CourseCard({ course }: { course: Course }) {
               </section>
             ))}
           </div>
+
+          {watched === total && (
+            <Link
+              href="/dashboard/feedback"
+              className="mt-8 flex items-center justify-between gap-4 rounded-2xl bg-cream/10 px-6 py-4 transition-colors hover:bg-cream/15"
+            >
+              <span>
+                <span className="block font-serif text-xl">You’ve watched every lesson ✦</span>
+                <span className="text-sm text-cream/60">How did it feel? Share your feedback with Robia.</span>
+              </span>
+              <span aria-hidden="true">→</span>
+            </Link>
+          )}
         </>
       )}
     </article>

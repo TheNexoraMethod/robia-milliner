@@ -24,6 +24,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
             <Link href="/dashboard/sessions" className="rounded-full px-3 py-2 text-sm text-cream/70 hover:bg-cream/10 hover:text-cream">
               1:1s
             </Link>
+            <Link href="/dashboard/feedback" className="hidden rounded-full px-3 py-2 text-sm text-cream/70 hover:bg-cream/10 hover:text-cream sm:inline-block">
+              Feedback
+            </Link>
             <Link href="/" className="hidden rounded-full px-3 py-2 text-sm text-cream/70 hover:bg-cream/10 hover:text-cream md:inline-block">
               Main site
             </Link>

@@ -20,9 +20,13 @@ export default function ProgrammePhasesSection() {
               <h2 className="mb-6 font-serif text-5xl leading-[1.05] text-cream sm:text-6xl">
                 <AccentHeading text={PHASES_CONTENT.heading} accentClassName="text-wood-light" />
               </h2>
-              <p className="max-w-md text-lg leading-relaxed text-cream/65 text-pretty">
-                {PHASES_CONTENT.subheading}
-              </p>
+              <div className="max-w-md space-y-4 text-lg leading-relaxed text-cream/65 text-pretty">
+                {PHASES_CONTENT.intro.map((paragraph, i) => (
+                  <p key={i} className={i === 0 ? "text-cream/90" : undefined}>
+                    {paragraph}
+                  </p>
+                ))}
+              </div>
             </Reveal>
 
             {/* Phase index — desktop only */}

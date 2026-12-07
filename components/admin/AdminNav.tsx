@@ -8,6 +8,7 @@ const LINKS = [
   { href: "/admin/clients", label: "Clients" },
   { href: "/admin/courses", label: "Course & lessons" },
   { href: "/admin/sessions", label: "Private sessions" },
+  { href: "/admin/feedback", label: "Feedback" },
 ];
 
 export default function AdminNav() {

@@ -15,7 +15,10 @@ function CourseBadge() {
         </defs>
         <circle cx="50" cy="50" r="49" fill="#7A5C3F" />
         <text fill="#FAF7F0" fontSize="8.2" letterSpacing="1.6" style={{ textTransform: "uppercase" }}>
-          <textPath href="#badge-circle">{HERO_CONTENT.badgeText}</textPath>
+          {/* textLength spreads any text evenly around the full circle. */}
+          <textPath href="#badge-circle" textLength="236" lengthAdjust="spacing">
+            {HERO_CONTENT.badgeText}
+          </textPath>
         </text>
       </svg>
       <span className="absolute inset-0 flex items-center justify-center font-serif text-2xl text-cream" aria-hidden="true">

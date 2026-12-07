@@ -99,18 +99,18 @@ export type SessionPackage = (typeof PRIVATE_SESSIONS.packages)[number];
 // ─── Section content ──────────────────────────────────────────────────────────
 
 export const HERO_CONTENT = {
-  eyebrow: "An online dance course by Robia Milliner",
+  eyebrow: "An online movement course by Robia Milliner",
   // Each line renders on its own row; italic lines get the accent style.
   headlineLines: [
     { text: "The Space", italic: false },
     { text: "In-Between", italic: true },
   ],
   subheading:
-    "A structured course for dancers, movers and curious people — exploring guided improvisation and hip hop / contemporary fusion through pre-recorded videos, at your own pace.",
+    "A short, sweet course for humans that are curious to move their body. Open to all, for self development.",
   primaryCta: "Join the course",
   secondaryCta: "Inside the course",
   // Text that circles the round badge on the hero image (keep it short, ~30 characters).
-  badgeText: "Online course · Your own pace · ",
+  badgeText: "Deeper than dance · Open to all · ",
 } as const;
 
 export const ABOUT_CONTENT = {
@@ -122,7 +122,7 @@ export const ABOUT_CONTENT = {
   ],
   instagramLabel: "Follow Robia on Instagram",
   imageAlt: "Portrait of Robia Milliner",
-  quote: "The body already knows. My job is to help you listen to it.",
+  quote: "Finding the space in between you & the movement.",
   stats: [
     { value: "Video", label: "Learn at home" },
     { value: "24/7", label: "Learn at your own pace" },
@@ -130,38 +130,47 @@ export const ABOUT_CONTENT = {
   ],
 } as const;
 
+// Gallery: photos come from Supabase Storage → site-images → gallery folder.
+export const GALLERY_CONTENT = {
+  eyebrow: "Gallery",
+  heading: "In Motion",
+} as const;
+
 // Words that scroll across the ribbon under the hero.
 export const MARQUEE_WORDS = [
-  "Improvisation",
-  "Musicality",
-  "Hip Hop",
+  "Guided Improv",
+  "Choreography",
   "Contemporary",
-  "Presence",
-  "Fusion",
-  "Embodiment",
-  "Rhythm",
-  "Texture",
+  "Hip Hop",
+  "Feel",
+  "Inner-standing",
+  "Self Development",
+  "Deeper than Dance",
 ] as const;
 
 export const PHASES_CONTENT = {
   eyebrow: "Course structure",
   heading: "Inside the Course",
-  subheading:
-    "The Space In-Between moves through connected phases. Work through them at your own pace and return to the material as often as you like — the framework stays consistent, so you can keep deepening into it over time.",
+  // Robia's course description. Each item is its own paragraph.
+  intro: [
+    "A short, sweet course for humans that are curious to move their body. Open to all, for self development.",
+    "Let the guided improv move you, or get deeper into picking up choreography and finding the space in between you & the movement. The space in between Contemporary & Hip Hop. Deeper than dance.",
+    "Unlock seeing and feeling yourself through movement, and finding more inner-standing within the soul.",
+  ],
   phases: [
     {
       number: "01",
       label: "Phase 1",
       title: "Guided Improvisation",
-      // Course description: waiting for Robia. Fill in when ready.
-      description: "",
+      description: "Let the guided improv move you. Drop in, listen and let your body lead.",
       bullets: [] as string[],
     },
     {
       number: "02",
       label: "Phase 2",
-      title: "Hip Hop / Contemporary Fusion",
-      description: "",
+      title: "Contemporary & Hip Hop",
+      description:
+        "Get deeper into picking up choreography, finding the space in between Contemporary & Hip Hop.",
       bullets: [] as string[],
     },
   ],
@@ -185,36 +194,35 @@ export const HOW_IT_WORKS_CONTENT = {
   eyebrow: "Step by step",
   heading: "How It Works",
   subheading:
-    "A simple, clear sequence. Your private student area unlocks the moment your payment is confirmed.",
+    "Simple. Pay, log in and start moving. Your videos unlock the moment your payment goes through.",
   steps: [
     {
       number: "1",
       title: "Join the course",
-      description: "Pay securely online. There are no application forms and nothing to wait for.",
+      description: "Pay securely online. No forms, no waiting.",
     },
     {
       number: "2",
-      title: "Log in & start Phase 1",
+      title: "Let the improv move you",
       description:
-        "We'll email you a login link straight away — no password needed. Your Guided Improvisation video is waiting in your private student area.",
+        "A login link lands in your inbox, no password needed. Your guided improv video is waiting.",
     },
     {
       number: "3",
-      title: "Move into Phase 2",
+      title: "Get deeper into choreo",
       description:
-        "Your Hip Hop / Contemporary Fusion video builds on and extends the Phase 1 material, with fresh vocabulary and compositional tools.",
+        "Pick up choreography and find the space in between Contemporary & Hip Hop. Pause anytime.",
     },
     {
       number: "4",
-      title: "Go deeper (optional)",
-      description:
-        "Want personal feedback? Book a private 1:1 session with Robia at a time that suits you.",
+      title: "Go deeper with Robia (optional)",
+      description: "Book a private 1:1 for personal guidance.",
     },
     {
       number: "5",
-      title: "Keep practising",
+      title: "Keep coming back",
       description:
-        "Return to the videos whenever you like and carry the material forward into your own practice.",
+        "Return whenever you like. Every season comes with a new set of videos.",
     },
   ],
 } as const;
@@ -227,15 +235,15 @@ export const PRICING_CONTENT = {
     "Your videos unlock in your private student area the moment payment is confirmed.",
   highlights: ["Secure card payment", "Instant private access", "Learn at your own pace"],
   card: {
-    eyebrow: "Admit one dancer",
+    eyebrow: "", // small line above the card title (leave empty to hide)
     tag: "Online course",
     title: "The Space In-Between",
     // Change the price in PROGRAMME_CONFIG above; it is copied here automatically.
     price: PROGRAMME_CONFIG.priceLabel,
     period: "one-off payment",
     includes: [
-      "Phase 1 — Guided Improvisation video",
-      "Phase 2 — Hip Hop / Contemporary Fusion video",
+      "Guided improv video",
+      "Contemporary & Hip Hop choreography video",
       "Your own private student area",
     ],
     note: "Private 1:1 sessions are not included — they can be booked separately.",
@@ -263,7 +271,7 @@ export const FAQ_CONTENT = {
     {
       question: "What does the course include?",
       answer:
-        "The course gives you access to both pre-recorded video phases — Guided Improvisation and Hip Hop / Contemporary Fusion — in your own private student area. There are no hidden fees. Private 1:1 sessions are optional and booked separately.",
+        "The course gives you access to both pre-recorded videos — Guided Improvisation and Contemporary & Hip Hop choreography — in your own private student area. There are no hidden fees. Private 1:1 sessions are optional and booked separately.",
     },
     {
       question: "How long do I have access to the videos?",
@@ -271,9 +279,22 @@ export const FAQ_CONTENT = {
         "Work through the course at your own pace and return to the videos whenever you like to keep developing the material.",
     },
     {
+      question: "Will there be new videos?",
+      answer: "Yes. Every season comes with a new set of videos.",
+    },
+    {
+      question: "Can I pause the videos?",
+      answer: "Yes, pause anytime, especially when you're learning choreo.",
+    },
+    {
+      question: "What should I wear?",
+      answer:
+        "Comfortable clothing. Keep water beside you, and a journal is welcome for any thoughts and feels that come up.",
+    },
+    {
       question: "Do I need a certain level of experience?",
       answer:
-        "The Space In-Between is designed for dancers and movers who are serious about their practice — not necessarily professional, but genuinely curious and committed. If you're unsure whether it's right for you, book a consultation or reach out before joining.",
+        "None needed. This course is open to all, for any human who's curious to move their body. Come as you are.",
     },
     {
       question: "How do private 1:1 sessions work?",
@@ -295,7 +316,7 @@ export const FAQ_CONTENT = {
 
 export const FOOTER_CONTENT = {
   // The last word of ctaHeading is shown in italic.
-  ctaHeading: "Ready to start moving with Robia?",
+  ctaHeading: "Ready to find the space in-between?",
   ctaButton: "Join the course",
   note: "Course content and session formats may evolve. Check back for updates or get in touch directly.",
   copyrightName: "Robia Milliner",

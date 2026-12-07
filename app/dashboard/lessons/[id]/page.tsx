@@ -95,6 +95,19 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
         </form>
       </div>
 
+      {lesson.completed && !next && (
+        <Link
+          href="/dashboard/feedback"
+          className="flex items-center justify-between gap-4 rounded-2xl bg-forest px-6 py-5 text-cream transition-colors hover:bg-forest-light"
+        >
+          <span>
+            <span className="block font-serif text-xl">That’s the last lesson ✦</span>
+            <span className="text-sm text-cream/70">How did the course feel? Share your feedback with Robia.</span>
+          </span>
+          <span aria-hidden="true">→</span>
+        </Link>
+      )}
+
       {(previous || next) && (
         <nav aria-label="More lessons" className="grid gap-4 border-t border-forest/15 pt-8 sm:grid-cols-2">
           {previous ? (

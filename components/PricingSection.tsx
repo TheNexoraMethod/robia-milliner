@@ -37,7 +37,7 @@ export default function PricingSection() {
             <div className="rounded-t-[1.75rem] bg-cream p-8 sm:p-10">
               <div className="mb-8 flex items-start justify-between gap-4">
                 <div>
-                  <p className="eyebrow mb-3 text-wood">{card.eyebrow}</p>
+                  {card.eyebrow && <p className="eyebrow mb-3 text-wood">{card.eyebrow}</p>}
                   <h3 className="font-serif text-2xl leading-snug text-forest">{card.title}</h3>
                 </div>
                 <span className="flex-shrink-0 rounded-full border border-forest/20 px-3 py-1 text-[0.65rem] uppercase tracking-[0.2em] text-forest">
