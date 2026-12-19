@@ -1,7 +1,8 @@
 "use client";
 
 import { useId, useState } from "react";
-import { FAQ_CONTENT, SITE_CONFIG } from "@/lib/content";
+import { FAQ_CONTENT, PHOTO_QUOTES, SITE_CONFIG } from "@/lib/content";
+import PhotoQuote from "@/components/ui/PhotoQuote";
 import AccentHeading from "@/components/ui/AccentHeading";
 
 function FaqItem({
@@ -76,7 +77,7 @@ export default function FaqSection() {
     <section id="faq" className="bg-cream-dark py-24 lg:py-36">
       <div className="mx-auto grid max-w-7xl gap-14 px-5 sm:px-8 lg:grid-cols-12 lg:gap-12">
         <div className="lg:col-span-4">
-          <div className="lg:sticky lg:top-32">
+          <div>
             <p className="eyebrow mb-6 text-wood">{FAQ_CONTENT.eyebrow}</p>
             <h2 className="mb-8 font-serif text-5xl leading-[1.05] text-forest sm:text-6xl">
               <AccentHeading text={FAQ_CONTENT.heading} />
@@ -87,6 +88,8 @@ export default function FaqSection() {
             <a href={`mailto:${SITE_CONFIG.contactEmail}`} className="btn-ghost-dark">
               {FAQ_CONTENT.contactButton}
             </a>
+
+            <PhotoQuote item={PHOTO_QUOTES.faq} cardSide="left" className="mt-14 max-w-md" />
           </div>
         </div>
 

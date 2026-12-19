@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { PRIVATE_SESSIONS_CONTENT } from "@/lib/content";
+import { PHOTO_QUOTES, PRIVATE_SESSIONS_CONTENT } from "@/lib/content";
+import PhotoQuote from "@/components/ui/PhotoQuote";
 import Reveal from "@/components/ui/Reveal";
 import AccentHeading from "@/components/ui/AccentHeading";
 import PackageCards from "@/components/sessions/PackageCards";
@@ -33,10 +34,17 @@ export default function PrivateSessionsSection() {
           <PackageCards />
         </Reveal>
 
-        <div className="mt-12 text-center">
-          <Link href="/private-sessions" className="btn-ghost-dark">
-            {c.availabilityLink} <span aria-hidden="true">→</span>
-          </Link>
+        <div className="mt-20 grid items-center gap-12 lg:grid-cols-12">
+          <PhotoQuote
+            item={PHOTO_QUOTES.privateSessions}
+            cardSide="right"
+            className="mx-auto w-full max-w-md lg:col-span-5 lg:mx-0 lg:max-w-none"
+          />
+          <div className="text-center lg:col-span-6 lg:col-start-7 lg:text-left">
+            <Link href="/private-sessions" className="btn-ghost-dark">
+              {c.availabilityLink} <span aria-hidden="true">→</span>
+            </Link>
+          </div>
         </div>
       </div>
     </section>

@@ -133,6 +133,49 @@ export const ABOUT_CONTENT = {
   ],
 } as const;
 
+// ─── Photos with a line underneath ────────────────────────────────────────────
+// Each appears in a different section of the homepage, with its line in a
+// small card overlapping the photo (like the About section). Change the
+// photo (full Supabase URL), the line, or add who said it (by: "Robia Milliner").
+// Set portrait: true for photos taller than wide.
+const SITE_IMAGES = "https://srybqwzjwarmavgifwcb.supabase.co/storage/v1/object/public/site-images";
+
+export type PhotoQuote = { src: string; alt: string; line: string; by?: string; portrait?: boolean };
+
+export const PHOTO_QUOTES: Record<"course" | "howItWorks" | "pricing" | "privateSessions" | "faq", PhotoQuote> = {
+  // Inside the Course, beside the modules
+  course: {
+    src: `${SITE_IMAGES}/WhatsApp%20Image%202026-12-07%20at%2016.32.08.jpeg`,
+    alt: "Robia dancing in front of a workshop group",
+    line: "Masterclasses taught around the world, now a course you can move through at home.",
+  },
+  // How It Works, under the steps
+  howItWorks: {
+    src: `${SITE_IMAGES}/WhatsApp%20Image%202026-12-07%20at%2016.32.42.jpeg`,
+    alt: "Robia leading dancers through a movement in the studio",
+    line: "Let the guided improv move you. There’s no wrong way in.",
+  },
+  // Pricing & Access, under the highlights
+  pricing: {
+    src: `${SITE_IMAGES}/WhatsApp%20Image%202026-11-24%20at%2010.33.15%20(1).jpeg`,
+    alt: "Robia and a student dancing together, smiling",
+    line: "Open to all humans who are curious to move their body.",
+    portrait: true,
+  },
+  // Private 1:1 Sessions, under the options
+  privateSessions: {
+    src: `${SITE_IMAGES}/WhatsApp%20Image%202026-12-07%20at%2016.31.15.jpeg`,
+    alt: "Robia talking with a group of students in the studio",
+    line: "It’s not just steps. It’s seeing and feeling yourself through movement.",
+  },
+  // FAQ, under the intro
+  faq: {
+    src: `${SITE_IMAGES}/WhatsApp%20Image%202026-12-07%20at%2016.31.56.jpeg`,
+    alt: "Robia moving in the middle of a circle of dancers",
+    line: "The space in between Contemporary & Hip Hop. Deeper than dance.",
+  },
+};
+
 // Words that scroll across the ribbon under the hero.
 export const MARQUEE_WORDS = [
   "Guided Improv",

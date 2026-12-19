@@ -1,5 +1,6 @@
 import Image from "next/image";
-import { HOW_IT_WORKS_CONTENT, IMAGES } from "@/lib/content";
+import { HOW_IT_WORKS_CONTENT, IMAGES, PHOTO_QUOTES } from "@/lib/content";
+import PhotoQuote from "@/components/ui/PhotoQuote";
 import Reveal from "@/components/ui/Reveal";
 import AccentHeading from "@/components/ui/AccentHeading";
 
@@ -73,6 +74,11 @@ export default function HowItWorksSection() {
             </Reveal>
           ))}
         </ol>
+
+        <PhotoQuote
+          item={PHOTO_QUOTES.howItWorks}
+          className="mx-auto mt-20 w-full max-w-md lg:mr-0 lg:mt-28 lg:max-w-lg"
+        />
       </div>
     </section>
   );

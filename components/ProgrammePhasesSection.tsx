@@ -1,17 +1,17 @@
-import { PHASES_CONTENT } from "@/lib/content";
+import { PHASES_CONTENT, PHOTO_QUOTES } from "@/lib/content";
 import { formatPrice, type CourseModule } from "@/lib/modules";
 import { startCheckout } from "@/app/(auth)/checkout/actions";
 import { SubmitButton } from "@/components/auth/FormParts";
 import Reveal from "@/components/ui/Reveal";
 import AccentHeading from "@/components/ui/AccentHeading";
-import ModuleStory from "@/components/ui/ModuleStory";
+import ModuleSwitcher from "@/components/ui/ModuleSwitcher";
+import PhotoQuote from "@/components/ui/PhotoQuote";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
 /**
  * "Inside the Course": Robia's description, then the modules.
- * Desktop: a pinned scroll story (each module takes its turn in one spot).
- * Phones: a simple list that fades in as you scroll.
+ * The modules sit in one panel: tap a number, Previous / Next, or swipe.
  */
 export default function ProgrammePhasesSection({ modules }: { modules: CourseModule[] }) {
   const addon = PHASES_CONTENT.addon;
@@ -51,7 +51,7 @@ export default function ProgrammePhasesSection({ modules }: { modules: CourseMod
   const markers = [...modules.map((_, i) => pad(i + 1)), "1:1"];
 
   return (
-    <section id="programme" className="grain relative bg-forest-dark pt-24 text-cream lg:pt-36">
+    <section id="programme" className="grain relative bg-forest-dark py-24 text-cream lg:py-36">
       <div className="relative z-[2] mx-auto max-w-7xl px-5 sm:px-8">
         {/* Intro */}
         <Reveal className="grid gap-8 lg:grid-cols-12 lg:gap-12">
@@ -74,21 +74,17 @@ export default function ProgrammePhasesSection({ modules }: { modules: CourseMod
           <p className="mx-auto mt-16 max-w-xl text-center text-cream/70">{PHASES_CONTENT.comingSoon}</p>
         )}
 
-        {/* Phones: simple list */}
-        <ol className="mt-16 space-y-14 pb-24 lg:hidden" aria-label="Course modules">
-          {panels.map((panel, i) => (
-            <Reveal as="li" key={i} className="flex gap-5 border-t border-cream/15 pt-8">
-              <span className="font-serif text-xl italic text-wood-light" aria-hidden="true">
-                {markers[i]}
-              </span>
-              <div className="min-w-0 flex-1">{panel}</div>
-            </Reveal>
-          ))}
-        </ol>
-
-        {/* Desktop: pinned scroll story */}
-        <div className="hidden lg:block">
-          <ModuleStory panels={panels} markers={markers} />
+        <div className="mt-16 grid gap-16 lg:mt-24 lg:grid-cols-12 lg:gap-12">
+          {/* One module at a time, with Previous / Next */}
+          <Reveal className="lg:col-span-7">
+            <ModuleSwitcher panels={panels} markers={markers} />
+          </Reveal>
+          <PhotoQuote
+            item={PHOTO_QUOTES.course}
+            onDark
+            cardSide="left"
+            className="mx-auto w-full max-w-md lg:col-span-4 lg:col-start-9 lg:mt-16"
+          />
         </div>
       </div>
     </section>

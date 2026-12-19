@@ -1,4 +1,5 @@
-import { COURSE_BUNDLE, PRICING_CONTENT } from "@/lib/content";
+import { COURSE_BUNDLE, PHOTO_QUOTES, PRICING_CONTENT } from "@/lib/content";
+import PhotoQuote from "@/components/ui/PhotoQuote";
 import { formatPrice, type CourseModule } from "@/lib/modules";
 import Reveal from "@/components/ui/Reveal";
 import AccentHeading from "@/components/ui/AccentHeading";
@@ -37,6 +38,12 @@ export default function PricingSection({ modules }: { modules: CourseModule[] })
               </li>
             ))}
           </ul>
+
+          <PhotoQuote
+            item={PHOTO_QUOTES.pricing}
+            onDark
+            className="mt-16 hidden max-w-sm lg:block"
+          />
         </Reveal>
 
         <div className="space-y-10 lg:col-span-6 lg:col-start-7">
