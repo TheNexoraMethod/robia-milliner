@@ -110,3 +110,13 @@
     transform: none;
   }
 }
+
+/* The course infinity sign draws itself in when scrolled to (components/ui/ModuleInfinity.tsx) */
+.infinity-line {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 2.6s cubic-bezier(0.65, 0, 0.35, 1) 0.2s;
+}
+[data-reveal="in"] .infinity-line {
+  stroke-dashoffset: 0;
+}
