@@ -9,54 +9,18 @@ import {
   type ReactNode,
 } from "react";
 
-// ─── The infinity line (a lemniscate), in a 1000 × 400 box ────────────────────
-const W = 1000;
-const H = 400;
-const A = 460; // half the width of the sign
-
-/** Points round the sign, starting at its far left and heading up into the left loop. */
-function tracePoints(steps = 240) {
-  const pts: { x: number; y: number }[] = [];
-  for (let i = 0; i <= steps; i++) {
-    const t = Math.PI + (i / steps) * 2 * Math.PI;
-    const d = 1 + Math.sin(t) ** 2;
-    pts.push({
-      x: W / 2 + (A * Math.cos(t)) / d,
-      y: H / 2 - (A * Math.sin(t) * Math.cos(t)) / d,
-    });
-  }
-  return pts;
-}
-
-const POINTS = tracePoints();
-const PATH =
-  POINTS.map(
-    (p, i) => `${i ? "L" : "M"}${p.x.toFixed(1)} ${p.y.toFixed(1)}`,
-  ).join(" ") + " Z";
-
-/** `n` points spaced evenly along the line, avoiding the crossing in the middle. */
-function stopsAlong(n: number) {
-  const lengths = [0];
-  for (let i = 1; i < POINTS.length; i++) {
-    lengths.push(
-      lengths[i - 1] +
-        Math.hypot(
-          POINTS[i].x - POINTS[i - 1].x,
-          POINTS[i].y - POINTS[i - 1].y,
-        ),
-    );
-  }
-  const total = lengths[lengths.length - 1];
-  return Array.from({ length: n }, (_, k) => {
-    const target = ((k + 0.5) / n) * total;
-    const i = lengths.findIndex((l) => l >= target);
-    return POINTS[Math.max(i, 0)];
-  });
-}
+import {
+  H,
+  INFINITY_PATH as PATH,
+  TAIL_END,
+  W,
+  moduleSpots,
+} from "@/components/ui/infinityGeometry";
 
 /**
- * The course as an infinity sign: each module is a stop on the line, with
- * the optional extra (last panel) where the loops cross. Tap a stop, use
+ * The course as a hand-drawn infinity sign: each module is a stop on the
+ * loops, and the optional extra (last panel) sits where the line trails off
+ * to the right. Tap a stop, use
  * Previous / Next, arrow keys, or swipe the details to move around.
  */
 export default function ModuleInfinity({
@@ -85,8 +49,8 @@ export default function ModuleInfinity({
     [],
   );
 
-  // Modules along the line; the last panel (the extra) sits at the crossing.
-  const spots = [...stopsAlong(count - 1), { x: W / 2, y: H / 2 }];
+  // Modules on the loops; the last panel (the extra) at the end of the right tail.
+  const spots = [...moduleSpots(count - 1), TAIL_END];
 
   const go = (i: number, focusStop = false) => {
     const next = Math.min(Math.max(i, 0), count - 1);
@@ -109,20 +73,13 @@ export default function ModuleInfinity({
   return (
     <div>
       {/* The sign */}
-      <div className="relative mx-auto my-10 aspect-[5/2] w-full max-w-5xl sm:my-14">
+      <div className="relative mx-auto my-12 aspect-[10/3] w-full max-w-6xl sm:my-16">
         <svg
           viewBox={`0 0 ${W} ${H}`}
           className="absolute inset-0 h-full w-full overflow-visible"
           fill="none"
           aria-hidden="true"
         >
-          <path
-            d={PATH}
-            stroke="currentColor"
-            strokeOpacity="0.12"
-            strokeWidth="1"
-            strokeDasharray="3 8"
-          />
           <path
             d={PATH}
             pathLength={1}
@@ -133,7 +90,7 @@ export default function ModuleInfinity({
           />
           {moving && (
             <circle r="5" fill="#FAF7F0" opacity="0.8">
-              <animateMotion dur="18s" repeatCount="indefinite" path={PATH} />
+              <animateMotion dur="30s" repeatCount="indefinite" path={PATH} />
             </circle>
           )}
         </svg>

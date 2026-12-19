@@ -115,7 +115,7 @@
 .infinity-line {
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
-  transition: stroke-dashoffset 2.6s cubic-bezier(0.65, 0, 0.35, 1) 0.2s;
+  transition: stroke-dashoffset 4.5s cubic-bezier(0.45, 0, 0.25, 1) 0.2s;
 }
 [data-reveal="in"] .infinity-line {
   stroke-dashoffset: 0;

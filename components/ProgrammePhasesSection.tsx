@@ -65,7 +65,7 @@ export default function ProgrammePhasesSection({
     </article>,
   ];
   const markers = [...modules.map((_, i) => pad(i + 1)), "1:1"];
-  const labels = [...modules.map((m) => m.name), addon.title];
+  const labels = [...modules.map((m) => m.name), `Optional · ${addon.title}`];
 
   return (
     <section
