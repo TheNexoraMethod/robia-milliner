@@ -4,122 +4,110 @@ import { startCheckout } from "@/app/(auth)/checkout/actions";
 import { SubmitButton } from "@/components/auth/FormParts";
 import Reveal from "@/components/ui/Reveal";
 import AccentHeading from "@/components/ui/AccentHeading";
-
-const CARD_STYLES = [
-  { card: "bg-cream text-forest", muted: "text-stone", accent: "text-wood" },
-  { card: "bg-cream-dark text-forest", muted: "text-stone", accent: "text-wood" },
-];
+import MovementPath from "@/components/ui/MovementPath";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
-/** "Inside the Course": Robia's description + one card per module (from the admin area). */
-export default function ProgrammePhasesSection({ modules }: { modules: CourseModule[] }) {
+/**
+ * One stop on the path: a round marker on the line, with the content beside
+ * it. Phones: marker on the left, content to its right. Desktop: marker in
+ * the middle, content alternating left and right.
+ */
+function Stop({ index, marker, dashed = false, children }: {
+  index: number;
+  marker: string;
+  dashed?: boolean;
+  children: React.ReactNode;
+}) {
+  const onLeft = index % 2 === 0;
   return (
-    <section id="programme" className="grain relative bg-forest-dark py-24 lg:py-36">
-      <div className="relative z-[2] mx-auto grid max-w-7xl gap-14 px-5 sm:px-8 lg:grid-cols-12 lg:gap-12">
-        {/* Sticky intro */}
-        <div className="lg:col-span-5">
-          <div>
-            <Reveal>
-              <p className="eyebrow mb-6 text-wood-light">{PHASES_CONTENT.eyebrow}</p>
-              <h2 className="mb-6 font-serif text-5xl leading-[1.05] text-cream sm:text-6xl">
-                <AccentHeading text={PHASES_CONTENT.heading} accentClassName="text-wood-light" />
-              </h2>
-              <div className="max-w-md space-y-4 text-lg leading-relaxed text-cream/65 text-pretty">
-                {PHASES_CONTENT.intro.map((paragraph, i) => (
-                  <p key={i} className={i === 0 ? "text-cream/90" : undefined}>
-                    {paragraph}
-                  </p>
-                ))}
-              </div>
-            </Reveal>
+    <li className="grid grid-cols-[3.5rem_1fr] items-center gap-x-5 lg:grid-cols-[1fr_4.5rem_1fr] lg:gap-x-12">
+      <span
+        data-path-dot
+        aria-hidden="true"
+        className={`relative z-[1] col-start-1 row-start-1 flex h-14 w-14 items-center justify-center self-start rounded-full bg-forest-dark font-serif text-lg italic text-cream/60 transition-colors duration-700 data-[reached]:border-wood-light data-[reached]:bg-wood-light data-[reached]:text-forest-dark lg:col-start-2 lg:h-[4.5rem] lg:w-[4.5rem] lg:self-center lg:text-2xl ${
+          dashed ? "border-2 border-dashed border-cream/30" : "border border-cream/25"
+        }`}
+      >
+        {marker}
+      </span>
+      <Reveal
+        className={`col-start-2 row-start-1 ${
+          onLeft ? "lg:col-start-1 lg:text-right" : "lg:col-start-3"
+        }`}
+      >
+        {children}
+      </Reveal>
+    </li>
+  );
+}
 
-            {/* Module index — desktop only */}
-            {modules.length > 0 && (
-              <ol className="mt-12 hidden space-y-3 lg:block">
-                {modules.map((m, i) => (
-                  <li key={m.id} className="flex items-center gap-4 text-sm text-cream/50">
-                    <span className="font-serif text-wood-light">{pad(i + 1)}</span>
-                    <span className="h-px w-8 bg-cream/20" aria-hidden="true" />
-                    {m.name}
-                    <span className="text-cream/30">· {formatPrice(m.price_pence, m.currency)}</span>
-                  </li>
-                ))}
-              </ol>
-            )}
+/** "Inside the Course": Robia's description + the modules as stops along a movement path. */
+export default function ProgrammePhasesSection({ modules }: { modules: CourseModule[] }) {
+  const addon = PHASES_CONTENT.addon;
+
+  return (
+    <section id="programme" className="grain relative bg-forest-dark py-24 text-cream lg:py-36">
+      <div className="relative z-[2] mx-auto max-w-7xl px-5 sm:px-8">
+        {/* Intro */}
+        <Reveal className="mb-20 grid gap-8 lg:mb-28 lg:grid-cols-12 lg:gap-12">
+          <div className="lg:col-span-5">
+            <p className="eyebrow mb-6 text-wood-light">{PHASES_CONTENT.eyebrow}</p>
+            <h2 className="font-serif text-5xl leading-[1.05] text-cream sm:text-6xl">
+              <AccentHeading text={PHASES_CONTENT.heading} accentClassName="text-wood-light" />
+            </h2>
           </div>
-        </div>
+          <div className="max-w-xl space-y-4 text-lg leading-relaxed text-cream/65 text-pretty lg:col-span-6 lg:col-start-7 lg:pt-14">
+            {PHASES_CONTENT.intro.map((paragraph, i) => (
+              <p key={i} className={i === 0 ? "text-cream/90" : undefined}>
+                {paragraph}
+              </p>
+            ))}
+          </div>
+        </Reveal>
 
-        {/* Module cards */}
-        <div className="space-y-6 lg:col-span-7 lg:space-y-10">
-          {modules.length === 0 && (
-            <p className="rounded-[2rem] bg-cream/5 p-10 text-center text-cream/70">{PHASES_CONTENT.comingSoon}</p>
-          )}
+        {modules.length === 0 && (
+          <p className="mx-auto max-w-xl text-center text-cream/70">{PHASES_CONTENT.comingSoon}</p>
+        )}
 
-          {modules.map((m, i) => {
-            const s = CARD_STYLES[i % CARD_STYLES.length];
-            return (
-              <article
-                key={m.id}
-                className={`relative overflow-hidden rounded-[2rem] p-8 shadow-[0_-20px_50px_-30px_rgba(0,0,0,0.6)] sm:p-12 ${s.card}`}
-              >
-                <div className="flex items-start justify-between gap-6">
-                  <p className={`eyebrow ${s.accent}`}>
-                    {PHASES_CONTENT.moduleLabel} {i + 1}
-                  </p>
-                  <span className="font-serif text-7xl italic leading-none opacity-20 sm:text-8xl" aria-hidden="true">
-                    {pad(i + 1)}
-                  </span>
-                </div>
-
-                <h3 className="mb-5 mt-4 max-w-md font-serif text-3xl leading-tight sm:text-4xl">{m.name}</h3>
+        {/* The path */}
+        <MovementPath className="mx-auto max-w-5xl py-10">
+          <ol className="space-y-20 lg:space-y-28" aria-label="Course modules">
+            {modules.map((m, i) => (
+              <Stop key={m.id} index={i} marker={pad(i + 1)}>
+                <p className="eyebrow mb-4 text-wood-light">
+                  {PHASES_CONTENT.moduleLabel} {i + 1}
+                </p>
+                <h3 className="mb-4 font-serif text-3xl leading-tight text-cream sm:text-4xl">{m.name}</h3>
                 {m.description && (
-                  <p className={`mb-8 max-w-lg whitespace-pre-line text-lg leading-relaxed ${s.muted}`}>{m.description}</p>
+                  <p className="mb-7 whitespace-pre-line text-lg leading-relaxed text-cream/65">{m.description}</p>
                 )}
-
-                <div className="flex flex-col gap-5 border-t border-forest/15 pt-6 sm:flex-row sm:items-center sm:justify-between">
-                  <p className="font-serif text-4xl">{formatPrice(m.price_pence, m.currency)}</p>
-                  <form action={startCheckout} className="sm:w-64">
+                <div
+                  className={`flex flex-wrap items-center gap-x-6 gap-y-4 ${i % 2 === 0 ? "lg:justify-end" : ""}`}
+                >
+                  <p className="font-serif text-3xl italic text-cream">{formatPrice(m.price_pence, m.currency)}</p>
+                  <form action={startCheckout} className="w-full sm:w-60">
                     <input type="hidden" name="season_id" value={m.id} />
-                    <SubmitButton pendingText="Opening checkout…">
+                    <SubmitButton pendingText="Opening checkout…" variant="wood">
                       {PHASES_CONTENT.buyButton} <span aria-hidden="true">→</span>
                     </SubmitButton>
                   </form>
                 </div>
-              </article>
-            );
-          })}
+              </Stop>
+            ))}
 
-          {/* Optional extra: private sessions (not part of the course) */}
-          {(() => {
-            const a = PHASES_CONTENT.addon;
-            return (
-              <article
-                className="relative overflow-hidden rounded-[2rem] border-2 border-dashed border-cream/25 bg-wood p-8 text-cream shadow-[0_-20px_50px_-30px_rgba(0,0,0,0.6)] sm:p-12"
-              >
-                <div className="flex items-start justify-between gap-6">
-                  <p className="eyebrow text-cream/70">{a.label}</p>
-                  <span className="font-serif text-7xl italic leading-none opacity-20 sm:text-8xl" aria-hidden="true">
-                    1:1
-                  </span>
-                </div>
-                <h3 className="mb-5 mt-4 max-w-md font-serif text-3xl leading-tight sm:text-4xl">{a.title}</h3>
-                <p className="mb-8 max-w-lg text-lg leading-relaxed text-cream/80">{a.description}</p>
-                <ul className="mb-8 grid gap-x-8 gap-y-3 border-t border-cream/20 pt-6 sm:grid-cols-2">
-                  {a.bullets.map((bullet) => (
-                    <li key={bullet} className="flex items-start gap-3 text-sm text-cream/80">
-                      <span className="mt-[0.45rem] h-1.5 w-1.5 flex-shrink-0 rounded-full bg-current text-cream/60" aria-hidden="true" />
-                      {bullet}
-                    </li>
-                  ))}
-                </ul>
-                <a href="#private-sessions" className="btn-ghost-light">
-                  {a.cta} <span aria-hidden="true">→</span>
-                </a>
-              </article>
-            );
-          })()}
-        </div>
+            {/* Optional extra: private sessions (not part of the course) */}
+            <Stop index={modules.length} marker="1:1" dashed>
+              <p className="eyebrow mb-4 text-wood-light">{addon.label}</p>
+              <h3 className="mb-4 font-serif text-3xl leading-tight text-cream sm:text-4xl">{addon.title}</h3>
+              <p className="mb-5 text-lg leading-relaxed text-cream/65">{addon.description}</p>
+              <p className="mb-7 text-sm leading-relaxed text-cream/50">{addon.bullets.join(" · ")}</p>
+              <a href="#private-sessions" className="btn-ghost-light">
+                {addon.cta} <span aria-hidden="true">→</span>
+              </a>
+            </Stop>
+          </ol>
+        </MovementPath>
       </div>
     </section>
   );

@@ -25,9 +25,12 @@ export function Field({
 export function SubmitButton({
   children,
   pendingText = "Please wait…",
+  variant = "forest",
 }: {
   children: React.ReactNode;
   pendingText?: string;
+  /** "wood" reads better on dark green backgrounds. */
+  variant?: "forest" | "wood";
 }) {
   const { pending } = useFormStatus();
   return (
@@ -35,7 +38,7 @@ export function SubmitButton({
       type="submit"
       disabled={pending}
       aria-disabled={pending}
-      className="btn-forest w-full disabled:cursor-wait disabled:opacity-70 disabled:hover:translate-y-0"
+      className={`${variant === "wood" ? "btn-primary" : "btn-forest"} w-full disabled:cursor-wait disabled:opacity-70 disabled:hover:translate-y-0`}
     >
       {pending ? pendingText : children}
     </button>
