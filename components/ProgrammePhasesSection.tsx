@@ -4,53 +4,57 @@ import { startCheckout } from "@/app/(auth)/checkout/actions";
 import { SubmitButton } from "@/components/auth/FormParts";
 import Reveal from "@/components/ui/Reveal";
 import AccentHeading from "@/components/ui/AccentHeading";
-import MovementPath from "@/components/ui/MovementPath";
+import ModuleStory from "@/components/ui/ModuleStory";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
 /**
- * One stop on the path: a round marker on the line, with the content beside
- * it. Phones: marker on the left, content to its right. Desktop: marker in
- * the middle, content alternating left and right.
+ * "Inside the Course": Robia's description, then the modules.
+ * Desktop: a pinned scroll story (each module takes its turn in one spot).
+ * Phones: a simple list that fades in as you scroll.
  */
-function Stop({ index, marker, dashed = false, children }: {
-  index: number;
-  marker: string;
-  dashed?: boolean;
-  children: React.ReactNode;
-}) {
-  const onLeft = index % 2 === 0;
-  return (
-    <li className="grid grid-cols-[3.5rem_1fr] items-center gap-x-5 lg:grid-cols-[1fr_4.5rem_1fr] lg:gap-x-12">
-      <span
-        data-path-dot
-        aria-hidden="true"
-        className={`relative z-[1] col-start-1 row-start-1 flex h-14 w-14 items-center justify-center self-start rounded-full bg-forest-dark font-serif text-lg italic text-cream/60 transition-colors duration-700 data-[reached]:border-wood-light data-[reached]:bg-wood-light data-[reached]:text-forest-dark lg:col-start-2 lg:h-[4.5rem] lg:w-[4.5rem] lg:self-center lg:text-2xl ${
-          dashed ? "border-2 border-dashed border-cream/30" : "border border-cream/25"
-        }`}
-      >
-        {marker}
-      </span>
-      <Reveal
-        className={`col-start-2 row-start-1 ${
-          onLeft ? "lg:col-start-1 lg:text-right" : "lg:col-start-3"
-        }`}
-      >
-        {children}
-      </Reveal>
-    </li>
-  );
-}
-
-/** "Inside the Course": Robia's description + the modules as stops along a movement path. */
 export default function ProgrammePhasesSection({ modules }: { modules: CourseModule[] }) {
   const addon = PHASES_CONTENT.addon;
 
+  const panels = [
+    ...modules.map((m, i) => (
+      <article key={m.id}>
+        <p className="eyebrow mb-5 text-wood-light">
+          {PHASES_CONTENT.moduleLabel} {i + 1}
+        </p>
+        <h3 className="mb-5 font-serif text-4xl leading-tight text-cream lg:text-5xl">{m.name}</h3>
+        {m.description && (
+          <p className="mb-8 max-w-lg whitespace-pre-line text-lg leading-relaxed text-cream/65">{m.description}</p>
+        )}
+        <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
+          <p className="font-serif text-4xl italic text-cream">{formatPrice(m.price_pence, m.currency)}</p>
+          <form action={startCheckout} className="w-full sm:w-60">
+            <input type="hidden" name="season_id" value={m.id} />
+            <SubmitButton pendingText="Opening checkout…" variant="wood">
+              {PHASES_CONTENT.buyButton} <span aria-hidden="true">→</span>
+            </SubmitButton>
+          </form>
+        </div>
+      </article>
+    )),
+    // Optional extra: private sessions (not part of the course)
+    <article key="addon">
+      <p className="eyebrow mb-5 text-wood-light">{addon.label}</p>
+      <h3 className="mb-5 font-serif text-4xl leading-tight text-cream lg:text-5xl">{addon.title}</h3>
+      <p className="mb-5 max-w-lg text-lg leading-relaxed text-cream/65">{addon.description}</p>
+      <p className="mb-8 text-sm leading-relaxed text-cream/50">{addon.bullets.join(" · ")}</p>
+      <a href="#private-sessions" className="btn-ghost-light">
+        {addon.cta} <span aria-hidden="true">→</span>
+      </a>
+    </article>,
+  ];
+  const markers = [...modules.map((_, i) => pad(i + 1)), "1:1"];
+
   return (
-    <section id="programme" className="grain relative bg-forest-dark py-24 text-cream lg:py-36">
+    <section id="programme" className="grain relative bg-forest-dark pt-24 text-cream lg:pt-36">
       <div className="relative z-[2] mx-auto max-w-7xl px-5 sm:px-8">
         {/* Intro */}
-        <Reveal className="mb-20 grid gap-8 lg:mb-28 lg:grid-cols-12 lg:gap-12">
+        <Reveal className="grid gap-8 lg:grid-cols-12 lg:gap-12">
           <div className="lg:col-span-5">
             <p className="eyebrow mb-6 text-wood-light">{PHASES_CONTENT.eyebrow}</p>
             <h2 className="font-serif text-5xl leading-[1.05] text-cream sm:text-6xl">
@@ -67,47 +71,25 @@ export default function ProgrammePhasesSection({ modules }: { modules: CourseMod
         </Reveal>
 
         {modules.length === 0 && (
-          <p className="mx-auto max-w-xl text-center text-cream/70">{PHASES_CONTENT.comingSoon}</p>
+          <p className="mx-auto mt-16 max-w-xl text-center text-cream/70">{PHASES_CONTENT.comingSoon}</p>
         )}
 
-        {/* The path */}
-        <MovementPath className="mx-auto max-w-5xl py-10">
-          <ol className="space-y-20 lg:space-y-28" aria-label="Course modules">
-            {modules.map((m, i) => (
-              <Stop key={m.id} index={i} marker={pad(i + 1)}>
-                <p className="eyebrow mb-4 text-wood-light">
-                  {PHASES_CONTENT.moduleLabel} {i + 1}
-                </p>
-                <h3 className="mb-4 font-serif text-3xl leading-tight text-cream sm:text-4xl">{m.name}</h3>
-                {m.description && (
-                  <p className="mb-7 whitespace-pre-line text-lg leading-relaxed text-cream/65">{m.description}</p>
-                )}
-                <div
-                  className={`flex flex-wrap items-center gap-x-6 gap-y-4 ${i % 2 === 0 ? "lg:justify-end" : ""}`}
-                >
-                  <p className="font-serif text-3xl italic text-cream">{formatPrice(m.price_pence, m.currency)}</p>
-                  <form action={startCheckout} className="w-full sm:w-60">
-                    <input type="hidden" name="season_id" value={m.id} />
-                    <SubmitButton pendingText="Opening checkout…" variant="wood">
-                      {PHASES_CONTENT.buyButton} <span aria-hidden="true">→</span>
-                    </SubmitButton>
-                  </form>
-                </div>
-              </Stop>
-            ))}
+        {/* Phones: simple list */}
+        <ol className="mt-16 space-y-14 pb-24 lg:hidden" aria-label="Course modules">
+          {panels.map((panel, i) => (
+            <Reveal as="li" key={i} className="flex gap-5 border-t border-cream/15 pt-8">
+              <span className="font-serif text-xl italic text-wood-light" aria-hidden="true">
+                {markers[i]}
+              </span>
+              <div className="min-w-0 flex-1">{panel}</div>
+            </Reveal>
+          ))}
+        </ol>
 
-            {/* Optional extra: private sessions (not part of the course) */}
-            <Stop index={modules.length} marker="1:1" dashed>
-              <p className="eyebrow mb-4 text-wood-light">{addon.label}</p>
-              <h3 className="mb-4 font-serif text-3xl leading-tight text-cream sm:text-4xl">{addon.title}</h3>
-              <p className="mb-5 text-lg leading-relaxed text-cream/65">{addon.description}</p>
-              <p className="mb-7 text-sm leading-relaxed text-cream/50">{addon.bullets.join(" · ")}</p>
-              <a href="#private-sessions" className="btn-ghost-light">
-                {addon.cta} <span aria-hidden="true">→</span>
-              </a>
-            </Stop>
-          </ol>
-        </MovementPath>
+        {/* Desktop: pinned scroll story */}
+        <div className="hidden lg:block">
+          <ModuleStory panels={panels} markers={markers} />
+        </div>
       </div>
     </section>
   );
