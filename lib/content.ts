@@ -133,12 +133,6 @@ export const ABOUT_CONTENT = {
   ],
 } as const;
 
-// Gallery: photos come from Supabase Storage → site-images → gallery folder.
-export const GALLERY_CONTENT = {
-  eyebrow: "Gallery",
-  heading: "In Motion",
-} as const;
-
 // Words that scroll across the ribbon under the hero.
 export const MARQUEE_WORDS = [
   "Guided Improv",
